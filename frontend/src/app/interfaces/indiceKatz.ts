@@ -1,0 +1,18 @@
+export interface IndiceKatz {
+  idEvaluacion?: number,
+  idPaciente: number,
+  resBano: boolean,
+  motivoBano: string,
+  resVestido: boolean,
+  motivoVestido: string,
+  resSanitario: boolean,
+  motivoSanitario: string,
+  resTransferencias: boolean,
+  motivoTransferencias: string,
+  resContinencia: boolean,
+  motivoContinencia: string,
+  resAlimentacion: boolean,
+  motivoAlimentacion: string,
+  resultado: number,
+  calificacion: string,
+}

@@ -1,0 +1,144 @@
+/* @media (min-width: 100px) and (orientation: landscape) { */
+  .wrapper {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    overflow-y: hidden;
+    background: linear-gradient(135deg, #f9f3df, #d9e4f5); /* Suave y calmante */
+    margin: 0;
+  }
+
+  .section {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .card {
+    width: 27rem;
+    height: auto;
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    animation: fadeIn 1.2s ease-in-out;
+    transition: transform 0.4s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .container-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .loginPhoto {
+    width: 180px;
+    height: 180px;
+    margin: 20px;
+    background: linear-gradient(135deg, #94bce9, #a8c0ff); /* Colores relajantes */
+    border-radius: 50%;
+    border: 5px solid #fff;
+    animation: pulse 2s infinite;
+  }
+
+  .title {
+    font-size: 32px;
+    text-align: center;
+    font-family: 'Roboto', sans-serif;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #005f89;
+    text-transform: uppercase;
+    opacity: 1;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .btn-primary {
+    width: 208px;
+    height: 48px;
+    background-color: #0077b6 !important;
+    border-color: #0077b6 !important;
+    border-radius: 8px !important;
+    text-align: center;
+    font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 0px;
+    color: #FFFFFF;
+    opacity: 1;
+    margin-top: 10px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background-color: #005f89 !important;
+    border-color: #005f89 !important;
+    transform: translateY(-3px);
+  }
+
+  .bi {
+    cursor: pointer;
+  }
+
+  mat-form-field {
+    width: 100% !important;
+    height: 48px !important;
+    text-align: left !important;
+    margin: 8px;
+  }
+
+  .registrarG{
+    margin-top: 10px;
+  }
+  .registrarS{
+    color: #890039;
+    cursor: pointer;
+  }
+  .registrarS:hover{
+    color: #f5024f;
+  }
+
+  /* Animaciones */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(148, 188, 233, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 0 20px rgba(184, 233, 148, 0);
+    }
+  }
+/* } */
+

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"C:/Users/Auxiliar Sistemas/Documents/MS-Test-Geria/Microservicios_Tests_Geriatricos_Backend\" && ls -la && find . -maxdepth 3 -not -path \"*/node_modules*\" -not -path \"*/.git/*\" -not -path \"*/__pycache__*\" -not -path \"*/.venv/*\" | head -120)",
+      "Bash(grep -n \"ports\\\\|^  [a-z_-]*:$\" frontends/docker-compose.yml)",
+      "Bash(grep -v \"^\\\\s*$\")"
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+/* Fondo blanco, bordes redondeados y sombra para el modal */
+.dialog {
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  max-width: 450px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Título del modal centrado y estilizado */
+.tittleDialog h2 {
+  text-align: center;
+  font-size: 1.6em;
+  font-weight: bold;
+  color: #3f51b5; /* Color primario */
+  margin-bottom: 15px;
+}
+
+/* Contenido del modal centrado */
+.contentDialog {
+  text-align: center;
+  color: #333;
+  font-size: 1.1em;
+  padding-top: 10px;
+}
+
+/* Texto de concepto en negrita */
+.contentDialog p {
+  font-size: 1.2em;
+  color: #333;
+  margin: 10px 0 5px;
+}
+
+/* Estilo para los resultados debajo de los conceptos con <h4> */
+.contentDialog h4 {
+  font-size: 1.3em;
+  color: #555;
+  margin: 0;
+  padding-bottom: 15px;
+}
+
+.acciones{
+  align-items: center;
+  text-align: center;
+}
+
+.aceptar {
+  background-color: #4CAF50; /* Verde llamativo */
+  color: #ffffff;
+  width: 100%;
+  font-weight: bold;
+  padding: 10px 24px;
+  font-size: 1em;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s;
+}
+
+/* Efecto hover y active para el botón */
+.aceptar:hover {
+  background-color: #45a049;
+}
+
+.aceptar:active {
+  transform: scale(0.98); /* Pequeña reducción de tamaño al hacer clic */
+}
+

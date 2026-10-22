@@ -1,0 +1,36 @@
+/* You can add global styles to this file, and also import other style files */
+/*toast */
+.toast-success {
+  background-color: #08A88A;
+}
+.toast-warning {
+  background-color: #ffe600;
+}
+.toast-error {
+  background-color: #ff4747;
+}
+.toast-info {
+  background-color: #0066ff;
+}
+.toast-show {
+  background-color: #4800ff;
+}
+
+.invalid-feedback {
+  display: block!important;
+  width: 100%;
+  font-size: 0.75rem;
+  color: #ff5b5b;
+  font-family: roboto;
+  min-height: 1rem; /* Altura mínima reservada para el mensaje de error */
+}
+
+mat-form-field{
+  width: 100%!important;
+  height: 48px!important;
+  text-align: left!important;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+

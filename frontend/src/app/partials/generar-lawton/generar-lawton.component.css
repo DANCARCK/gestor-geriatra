@@ -1,0 +1,130 @@
+.container{
+  max-width: 90vw;
+  max-width: 1500px;
+}
+
+.title-container{
+  font-size: 45px;
+  font-weight: bold;
+  text-align: left;
+  font-family: Roboto;
+  letter-spacing: 0px;
+  color: #231F20;
+  text-transform: capitalize;
+  opacity: 1;
+}
+
+.historico{
+  background-color:  rgb(255, 255, 255);
+  color: #2385f6;
+  font-size: 2rem;
+  font-weight: bold;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Cards */
+.custom-card {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease;
+  background: #ffffff;
+}
+
+.custom-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.card-body {
+  background-color: #f8f9fa;
+  padding: 30px 20px;
+  font-family: 'Roboto', sans-serif;
+  transition: background-color 0.3s;
+}
+
+.card-body:hover {
+  background-color: #e9ecef;
+}
+
+.card-title {
+  font-size: 2rem;
+  color: #003B5C;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.card-text {
+  font-size: 1.5rem;
+  color: #5a5a5a;
+}
+
+.fs-1 {
+  font-size: 3rem;
+}
+
+.text-success {
+  color: #28a745 !important;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+}
+
+/* Botones */
+.btn {
+  background-color: #003B5C;
+  border-color: #003B5C;
+  color: white;
+  font-weight: bold;
+  transition: background-color 0.3s ease, transform 0.3s;
+  font-size: 1.5rem;
+}
+
+.btn:hover {
+  background-color: #0092B8;
+  border-color: #0092B8;
+  transform: scale(1.05);
+}
+
+@media (max-width: 991px) {
+  .container {
+    max-width: 100%;
+    padding: 0 15px;
+  }
+  .title-container{
+    font-size: 30px;
+    font-weight: bold;
+    text-align: left;
+    font-family: Roboto;
+    letter-spacing: 0px;
+    color: #231F20;
+    text-transform: capitalize;
+    opacity: 1;
+}
+  .card-title {
+    font-size: 1.25rem;
+    color: #003B5C;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .card-text {
+    font-size: 1rem;
+    color: #5a5a5a;
+  }
+  .btn {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .col-md-5 {
+    flex: 0 0 100%; /* Hace que las cards ocupen el 100% del ancho en pantallas pequeñas */
+    max-width: 100%;
+  }
+}

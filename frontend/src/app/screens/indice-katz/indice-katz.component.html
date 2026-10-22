@@ -1,0 +1,51 @@
+<div class="container">
+  <div class="tittle">
+    <h2>Actividades básicas de la vida diaria</h2>
+    <h2>Índice de KATZ</h2>
+  </div>
+  <div class="tabla-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th style="width: 5%;"></th>
+          <th style="width: 55%;"><h3></h3></th>
+          <th style="width: 15%; background-color: rgb(255, 136, 0);"><h3>No / Si</h3></th>
+          <th style="width: 25%; background-color: rgb(255, 136, 0);"><h3>Notas</h3></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inciso of incisos; let i = index">
+          <td rowspan="6" *ngIf="i === 0" style="background-color: rgb(255, 136, 0);">
+            <h3>INDEPENDENCIA EN ABVD</h3>
+          </td>
+          <td>
+            <h5>{{ inciso.titulo }}</h5>
+            <p> <strong>SI:</strong> {{ inciso.descripcion }} <br>
+              <strong>SI:</strong> {{inciso.descripcion1 }} <br>
+              <strong>NO:</strong> {{inciso.descripcion2 }} </p>
+          </td>
+          <td style="background-color: rgba(250, 201, 143, 0.356);">
+            <div class="form-check form-switch">
+              <input [(ngModel)]="inciso.respuesta" class="form-check-input" type="checkbox" role="switch" id="switch-{{ i }}">
+            </div>
+          </td>
+
+          <td style="background-color: rgba(250, 201, 143, 0.356);">
+            <!-- Boton para agregar nota -->
+            <div *ngIf="!inciso.mostrarNota" class="agregar-nota">
+              <button class="btn btn" (click)="agregarNota(i)">Agregar Nota</button>
+            </div>
+            <!-- textarea para la nota -->
+            <div *ngIf="inciso.mostrarNota" class="nota-container" style="position: relative;">
+              <button class="btn-close" (click)="cerrarNota(inciso)">&times; </button>
+              <textarea [(ngModel)]="inciso.nota" type="text" class="form-control" placeholder="Escriba una nota" maxlength="200"></textarea>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="d-grid gap-2">
+      <button class="btn btn-primary" type="button" (click)="operaciones()">ENVIAR RESULTADO</button>
+    </div>
+  </div>
+</div>

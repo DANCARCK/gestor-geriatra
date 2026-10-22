@@ -1,0 +1,34 @@
+<div class="wrapper">
+  <div class="header-home">
+    <app-navbar></app-navbar>
+  </div>
+  <div class="body-home">
+    <div class="container" style="text-align: center;">
+      <div class="chart-container">
+        <h2>Progreso del Paciente</h2>
+        <canvas baseChart
+                [datasets]="lineChartData"
+                [labels]="lineChartLabels"
+                [options]="lineChartOptions"
+                [legend]="true"
+                [type]="'line'">
+        </canvas>
+      </div>
+      <div class="card-test" *ngFor="let katzTest of katzTests; let i = index">
+        <div class="card-title">
+          <p>Fecha Creación: <br>
+            <strong class="date">{{ katzTest.fechaCreacion }}</strong>
+          </p>
+        </div>
+        <div class="card-body">
+          <p>Calificación: <br>
+            <span class="calificacion">{{ katzTest.calificacion }}</span>
+          </p>
+          <p>Resultado: <br>
+            <span class="resultado">{{ katzTest.resultado }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

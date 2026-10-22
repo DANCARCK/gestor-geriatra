@@ -1,0 +1,74 @@
+<div class="wrapper">
+  <div class="section-registro" >
+    <div class="card" *ngIf="!loading">
+      <div class="body-registro">
+        <div class="row mt-3 mb-3">
+          <div class="form-group col-12">
+            <label class="title-user">Ingrese los datos del geriatra</label>
+          </div>
+        </div>
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Cedula</mat-label>
+          <input matInput [(ngModel)]="geriatra.cedula" placeholder="Escribe la cedula" [maxLength]="8">
+        </mat-form-field>
+        <div *ngIf="errors.cedula" class="invalid-feedback">{{ errors.cedula }}</div>
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput [(ngModel)]="geriatra.email" placeholder="Escribe el email">
+        </mat-form-field>
+        <div *ngIf="errors.email" class="invalid-feedback">{{ errors.email }}</div>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input type="{{ type }}" matInput [(ngModel)]="geriatra.contrasena" placeholder="Escribe la contrasena">
+          <mat-icon matSuffix class="eye-icon" (click)="showPassword()">{{hide_1 ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </mat-form-field>
+        <div *ngIf="errors.contrasena" class="invalid-feedback">{{ errors.contrasena }}</div>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Confirmar Contraseña</mat-label>
+          <input type="{{ type2 }}" matInput [(ngModel)]="confirmPassword" placeholder="Vuelva a escribir la contrasena">
+          <mat-icon matSuffix class="eye-icon" (click)="showPwdConfirmar()">{{hide_2 ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput [(ngModel)]="geriatra.nombre" placeholder="Escribe el nombre">
+        </mat-form-field>
+        <div *ngIf="errors.nombre" class="invalid-feedback">{{ errors.nombre }}</div>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput [(ngModel)]="geriatra.apellidos" placeholder="Escribe los apellidos" >
+        </mat-form-field>
+        <div *ngIf="errors.apellidos" class="invalid-feedback">{{ errors.apellidos }}</div>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Fecha de nacimiento</mat-label>
+          <input matInput [matDatepicker]="picker" [(ngModel)]="geriatra.fechaNacimiento"
+          (focus)="picker.open()" placeholder="Agregar fecha" (dateChange)="changeFecha($event)" type="string">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+        <div *ngIf="errors.fechaNacimiento" class="invalid-feedback">{{ errors.fechaNacimiento }}</div>
+
+        <mat-form-field class="mat-input" appearance="outline">
+          <mat-label>Sexo</mat-label>
+          <mat-select [(ngModel)]="geriatra.sexo" (selectionChange)="changeSelect($event)">
+            <mat-option *ngFor="let opcion of opciones" [value]="opcion.viewValue">
+              {{opcion.viewValue}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div *ngIf="errors.sexo" class="invalid-feedback">{{ errors.sexo }}</div>
+
+        <div class="section-buttons">
+            <button class="btn btn-danger" (click)="regresar()">Cancelar</button>
+            <button *ngIf="!editar" class="btn btn-primary" type="submit" (click)="registrar()">Registrar</button>
+            <button *ngIf="editar" class="btn btn-primary" type="submit">Actualizar</button>
+        </div>
+      </div>
+    </div>
+    <app-spinner *ngIf="loading"></app-spinner>
+  </div>
+</div>

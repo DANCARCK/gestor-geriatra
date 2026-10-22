@@ -1,0 +1,124 @@
+.wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+/* Navbar */
+.header-home {
+  width: 100%;
+}
+
+/* Encabezado */
+.dashboard-header {
+  margin: 30px 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.doctor-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.doctorPhoto {
+  width: 90px;
+  height: 90px;
+}
+
+.title-home {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333;
+}
+
+.nombre-home {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Botón registrar */
+.btn-register {
+  background: #2e7d32;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  transition: 0.2s;
+}
+.btn-register:hover {
+  background: #27692c;
+}
+
+/* KPIs */
+.kpi-container {
+  margin: 20px 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.kpi-title {
+  color: #666;
+  font-size: 14px;
+}
+
+.kpi-value {
+  font-size: 15px;
+  font-weight: bold;
+  color: #1976d2;
+}
+
+/* Tabla */
+.table-wrapper {
+  background: white;
+  padding: 20px;
+  margin: 1rem 2rem;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.search-box {
+  width: calc(100% - 4rem);
+  margin: auto;
+  margin-bottom: 10px;
+}
+
+/* Acciones */
+.accion-grid {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-accion {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  transition: 0.2s;
+}
+
+.btn-accion.info { background: #0288d1; }
+.btn-accion.primary { background: #1976d2; }
+.btn-accion.warn { background: #d32f2f; }
+.btn-accion.dark { background: #424242; }
+
+.btn-accion:hover {
+  opacity: 0.85;
+}
