@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from comun.folios import validarPrefijoSistema
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -15,15 +17,37 @@ ALLOWED_HOSTS = leer_lista("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.sessions",
     "corsheaders",
     "rest_framework",
-    "gestor",
+    "comun",
+    "cuentas",
+    "pacientes",
+    "auditoria",
+    "integracion",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+]
+
+AUTH_USER_MODEL = "cuentas.Usuario"
+AUTHENTICATION_BACKENDS = ["cuentas.backends.BackendUsuarios"]
+
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -50,21 +74,27 @@ USE_I18N = True
 USE_TZ = True
 
 CORS_ALLOWED_ORIGINS = leer_lista("CORS_ALLOWED_ORIGINS", "http://localhost:4300")
+CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+
+SESSION_COOKIE_AGE = int(os.environ.get("SESION_HORAS_VIGENCIA", "8")) * 3600
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["gestor.authentication.JwtAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["cuentas.autenticacion.SesionConCsrf"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
-    "EXCEPTION_HANDLER": "gestor.errors.manejar_excepcion",
+    "EXCEPTION_HANDLER": "comun.errores.manejarExcepcion",
     "UNAUTHENTICATED_USER": None,
+    "DEFAULT_THROTTLE_RATES": {"login": "10/min", "solicitud": "5/hour"},
 }
 
-# Sesion del gestor: JWT HS256 firmado con la llave de Django.
-JWT_SECRET = SECRET_KEY
-JWT_HORAS_VIGENCIA = int(os.environ.get("JWT_HORAS_VIGENCIA", "8"))
-
 # Integracion con el backend de tests (el gestor es el "integrador" del gateway).
+TESTS_PREFIJO_SISTEMA = validarPrefijoSistema(os.environ.get("TESTS_PREFIJO_SISTEMA", "GMS"))
 TESTS_GATEWAY_URL = os.environ.get("TESTS_GATEWAY_URL", "http://host.docker.internal:8000").rstrip("/")
 TESTS_SHELL_URL = os.environ.get("TESTS_SHELL_URL", "http://localhost:4200").rstrip("/")
 TERCIARIO_CLIENT_ID = os.environ.get("TERCIARIO_CLIENT_ID", "terciario-dev")

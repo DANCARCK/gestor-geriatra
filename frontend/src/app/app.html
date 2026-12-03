@@ -1,0 +1,45 @@
+<div class="shell" [class.con-sesion]="usuario() !== null">
+  @if (usuario(); as actual) {
+    <aside class="lateral">
+      <a class="marca-enlace" routerLink="/">
+        <app-marca [tamano]="36" [sobreAzul]="true" />
+        <span>Gestor geriátrico</span>
+      </a>
+
+      <nav aria-label="Principal">
+        @if (actual.rol === 'geriatra') {
+          <a class="nav-item" routerLink="/pacientes" routerLinkActive="activo">
+            <app-icono nombre="pacientes" />
+            <span>Pacientes</span>
+          </a>
+        }
+        @if (actual.rol === 'administrador') {
+          <a class="nav-item" routerLink="/administracion/solicitudes" routerLinkActive="activo">
+            <app-icono nombre="solicitudes" />
+            <span>Solicitudes</span>
+          </a>
+        }
+      </nav>
+
+      <div class="usuario">
+        <div class="usuario-datos">
+          <span class="avatar">{{ siglas() }}</span>
+          <div class="usuario-texto">
+            <strong>{{ nombre() || rol() }}</strong>
+            <span>{{ actual.email }}</span>
+            @if (nombre()) {
+              <span>{{ rol() }}</span>
+            }
+          </div>
+        </div>
+        <button type="button" class="salir" (click)="cerrarSesion()">
+          <app-icono nombre="salir" [tamano]="18" />
+          <span class="texto-salir">Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+  }
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>

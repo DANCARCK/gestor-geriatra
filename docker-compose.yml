@@ -34,7 +34,11 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: dev
+    depends_on:
+      - backend
     ports:
       - "4300:4300"
     volumes:

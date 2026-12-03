@@ -8,5 +8,7 @@ def raiz(request):
 
 urlpatterns = [
     path("", raiz),
-    path("api/", include("gestor.urls")),
+    path("api/", include("cuentas.urls")),
+    path("api/", include("pacientes.urls")),
+    path("api/", include("integracion.urls")),
 ]
