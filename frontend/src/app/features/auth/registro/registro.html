@@ -1,0 +1,58 @@
+<app-pantalla-acceso [ancha]="true">
+  @if (enviada()) {
+    <div class="confirmacion">
+      <app-insignia icono="exito" [tamanoIcono]="28" />
+      <h1>Solicitud enviada</h1>
+      <p role="status" class="subtitulo">
+        Tu solicitud quedó registrada y está pendiente de revisión por un administrador. Podrás iniciar sesión cuando la
+        apruebe.
+      </p>
+      <a class="boton boton-primario" routerLink="/acceso">Volver al inicio de sesión</a>
+    </div>
+  } @else {
+    <app-marca [tamano]="44" />
+    <h1>Solicita tu acceso</h1>
+    <p class="subtitulo">Un administrador revisará tus datos antes de activar tu cuenta.</p>
+    <form class="formulario formulario-doble" [formGroup]="formulario" (ngSubmit)="enviar()">
+      <label class="campo">
+        Nombre
+        <input formControlName="nombre" autocomplete="given-name" />
+      </label>
+      <label class="campo">
+        Apellidos
+        <input formControlName="apellidos" autocomplete="family-name" />
+      </label>
+      <label class="campo">
+        Fecha de nacimiento
+        <input type="date" formControlName="fechaNacimiento" />
+      </label>
+      <label class="campo">
+        Sexo
+        <select formControlName="sexo">
+          <option value="">Selecciona</option>
+          <option value="femenino">Femenino</option>
+          <option value="masculino">Masculino</option>
+        </select>
+      </label>
+      <label class="campo completo">
+        Cédula profesional
+        <input formControlName="cedulaProfesional" />
+        <span class="ayuda">Entre 7 y 9 caracteres.</span>
+      </label>
+      <label class="campo completo">
+        Correo
+        <input type="email" formControlName="email" autocomplete="email" />
+      </label>
+      <label class="campo completo">
+        Contraseña
+        <input type="password" formControlName="contrasena" autocomplete="new-password" />
+        <span class="ayuda">Mínimo 12 caracteres.</span>
+      </label>
+      @if (error(); as mensaje) {
+        <app-alerta class="completo">{{ mensaje }}</app-alerta>
+      }
+      <button type="submit" class="boton boton-primario completo" [disabled]="enviando()">Enviar solicitud</button>
+    </form>
+    <p class="pie">¿Ya tienes cuenta? <a routerLink="/acceso">Inicia sesión</a></p>
+  }
+</app-pantalla-acceso>

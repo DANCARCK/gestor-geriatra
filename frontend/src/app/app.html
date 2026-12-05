@@ -1,54 +1,6 @@
 <div class="shell" [class.con-sesion]="usuario() !== null" [class.colapsado]="colapsado()">
   @if (usuario(); as actual) {
-    <aside class="lateral">
-      <div class="cabecera">
-        <a class="marca-enlace" routerLink="/" aria-label="Gestor geriátrico, inicio">
-          <app-marca [tamano]="36" [sobreAzul]="true" />
-          <span class="marca-texto">Gestor Geriátrico</span>
-        </a>
-        <button
-          type="button"
-          class="control"
-          [attr.aria-expanded]="!colapsado()"
-          [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'"
-          (click)="alternarMenu()"
-        >
-          <app-icono [nombre]="colapsado() ? 'maximizar' : 'minimizar'" [tamano]="18" />
-        </button>
-      </div>
-
-      <nav aria-label="Principal">
-        @if (actual.rol === 'geriatra') {
-          <a class="nav-item" routerLink="/pacientes" routerLinkActive="activo">
-            <app-icono nombre="pacientes" />
-            <span class="nav-texto">Pacientes</span>
-          </a>
-        }
-        @if (actual.rol === 'administrador') {
-          <a class="nav-item" routerLink="/administracion/solicitudes" routerLinkActive="activo">
-            <app-icono nombre="solicitudes" />
-            <span class="nav-texto">Solicitudes</span>
-          </a>
-        }
-      </nav>
-
-      <div class="usuario">
-        <div class="usuario-datos" [attr.title]="colapsado() ? actual.email : null">
-          <span class="avatar">{{ siglas() }}</span>
-          <div class="usuario-texto">
-            <strong>{{ nombre() || rol() }}</strong>
-            <span>{{ actual.email }}</span>
-            @if (nombre()) {
-              <span>{{ rol() }}</span>
-            }
-          </div>
-        </div>
-        <button type="button" class="salir" title="Cerrar sesión" (click)="cerrarSesion()">
-          <app-icono nombre="salir" [tamano]="18" />
-          <span class="texto-salir">Cerrar sesión</span>
-        </button>
-      </div>
-    </aside>
+    <app-barra-lateral [usuario]="actual" [colapsado]="colapsado()" (alternar)="alternarMenu()" (cerrarSesion)="cerrarSesion()" />
   }
   <main class="contenido">
     <!-- @if (usuario(); as actual) {

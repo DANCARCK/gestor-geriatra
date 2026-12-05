@@ -1,0 +1,33 @@
+<section class="pagina">
+  <app-encabezado titulo="Pacientes" icono="pacientes" [subtitulo]="resumen()">
+    <a class="boton boton-primario" routerLink="/pacientes/nuevo"><app-icono nombre="mas" [tamano]="18" />Nuevo paciente</a>
+    <app-buscador
+      [(valor)]="busqueda"
+      placeholder="Buscar por nombre o folio"
+      etiqueta="Buscar paciente por nombre o folio"
+    />
+  </app-encabezado>
+  @if (error(); as mensaje) {
+    <app-alerta>{{ mensaje }}</app-alerta>
+  }
+  @if (cargado() && pacientes().length === 0) {
+    <app-estado-vacio
+      icono="pacientes"
+      titulo="Aún no tienes pacientes"
+      texto="Usa Nuevo paciente para registrar al primero y comenzar sus evaluaciones."
+    />
+  } @else if (cargado() && visibles().length === 0) {
+    <app-estado-vacio
+      icono="buscar"
+      titulo="Sin resultados"
+      [texto]="'Ningún paciente coincide con «' + busqueda().trim() + '». Prueba con otro nombre o folio.'"
+    />
+  }
+  @if (visibles().length > 0) {
+    <ul class="grupo">
+      @for (paciente of visibles(); track paciente.folioPaciente) {
+        <li><app-fila-paciente [paciente]="paciente" /></li>
+      }
+    </ul>
+  }
+</section>

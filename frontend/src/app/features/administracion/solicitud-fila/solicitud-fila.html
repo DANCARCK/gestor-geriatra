@@ -1,0 +1,18 @@
+<div class="fila fila-solicitud">
+  <app-avatar [siglas]="siglas()" />
+  <div class="fila-texto">
+    <strong>{{ solicitud().nombre }} {{ solicitud().apellidos }}</strong>
+    <span class="meta">{{ solicitud().email }}</span>
+    <span class="meta">Cédula {{ solicitud().cedulaProfesional }}</span>
+    <span class="meta">Solicitada el {{ solicitud().fechaSolicitud | date: 'd MMM y' }}</span>
+    @if (solicitud().estado === 'rechazada' && solicitud().motivoRechazo) {
+      <span class="meta">Motivo: {{ solicitud().motivoRechazo }}</span>
+    }
+  </div>
+  @if (pendiente()) {
+    <div class="acciones">
+      <button type="button" class="boton boton-primario boton-chico" [disabled]="ocupado()" (click)="aprobar.emit()">Aprobar</button>
+      <button type="button" class="boton boton-secundario boton-chico" [disabled]="ocupado()" (click)="rechazar.emit()">Rechazar</button>
+    </div>
+  }
+</div>

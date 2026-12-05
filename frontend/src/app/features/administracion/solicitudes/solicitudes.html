@@ -1,0 +1,38 @@
+<section class="pagina">
+  <app-encabezado titulo="Solicitudes de registro" subtitulo="Revisa las cuentas de geriatras que esperan aprobación." />
+  <app-control-segmentado
+    etiqueta="Estado de la solicitud"
+    [opciones]="pestanas"
+    [valor]="estado()"
+    (valorChange)="cambiarEstado($event)"
+  />
+
+  @if (error(); as mensaje) {
+    <app-alerta>{{ mensaje }}</app-alerta>
+  }
+
+  @if (rechazando(); as folio) {
+    <app-formulario-rechazo
+      [ocupado]="ocupado()"
+      (confirmar)="confirmarRechazo(folio, $event)"
+      (cancelar)="rechazando.set(null)"
+    />
+  }
+
+  @if (solicitudes().length === 0) {
+    <app-estado-vacio icono="solicitudes" [titulo]="vacio().titulo" [texto]="vacio().texto" />
+  } @else {
+    <ul class="grupo">
+      @for (solicitud of solicitudes(); track solicitud.folioGeriatra) {
+        <li>
+          <app-solicitud-fila
+            [solicitud]="solicitud"
+            [ocupado]="ocupado()"
+            (aprobar)="aprobar(solicitud.folioGeriatra)"
+            (rechazar)="iniciarRechazo(solicitud.folioGeriatra)"
+          />
+        </li>
+      }
+    </ul>
+  }
+</section>

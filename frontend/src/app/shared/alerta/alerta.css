@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: #8f1c15;
+  background: #fdf0ef;
+  border: 1px solid #e3a9a4;
+  border-radius: var(--r-control);
+}
+
+app-icono {
+  flex: none;
+  margin-top: 1px;
+}

@@ -1,0 +1,14 @@
+<form class="tarjeta-formulario formulario" (submit)="$event.preventDefault()">
+  <h2>Rechazar solicitud</h2>
+  <label class="campo">
+    Motivo del rechazo
+    <input name="motivo" maxlength="500" [value]="motivo()" (input)="escribir($event)" />
+    <span class="ayuda">El motivo queda registrado en la solicitud.</span>
+  </label>
+  <div class="acciones-formulario">
+    <button type="button" class="boton boton-peligro" [disabled]="ocupado()" (click)="confirmar.emit(motivo())">
+      Confirmar rechazo
+    </button>
+    <button type="button" class="boton boton-texto" (click)="cancelar.emit()">Cancelar</button>
+  </div>
+</form>

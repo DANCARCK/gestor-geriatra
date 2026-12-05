@@ -1,0 +1,19 @@
+.acciones {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .fila-solicitud {
+    flex-wrap: wrap;
+  }
+
+  .acciones {
+    width: 100%;
+  }
+
+  .acciones .boton {
+    flex: 1;
+  }
+}

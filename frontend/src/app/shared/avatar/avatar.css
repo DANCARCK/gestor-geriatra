@@ -1,0 +1,15 @@
+:host {
+  display: grid;
+  flex: none;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--marino);
+  background: var(--azul-suave);
+  border-radius: 50%;
+}
+
+:host(.invertido) {
+  background: #fff;
+}

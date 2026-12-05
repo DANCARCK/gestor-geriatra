@@ -1,0 +1,20 @@
+<app-pantalla-acceso>
+  <app-marca [tamano]="44" />
+  <h1>Inicia sesión</h1>
+  <p class="subtitulo">Accede a tus pacientes y a sus evaluaciones geriátricas.</p>
+  <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <label class="campo">
+      Correo
+      <input type="email" formControlName="email" autocomplete="username" />
+    </label>
+    <label class="campo">
+      Contraseña
+      <input type="password" formControlName="contrasena" autocomplete="current-password" />
+    </label>
+    @if (error(); as mensaje) {
+      <app-alerta>{{ mensaje }}</app-alerta>
+    }
+    <button type="submit" class="boton boton-primario boton-completo" [disabled]="enviando()">Iniciar sesión</button>
+  </form>
+  <p class="pie">¿Eres geriatra y aún no tienes cuenta? <a routerLink="/registro">Solicita acceso</a></p>
+</app-pantalla-acceso>

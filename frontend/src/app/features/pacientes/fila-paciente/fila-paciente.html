@@ -1,0 +1,8 @@
+<a class="fila fila-enlace" [routerLink]="['/pacientes', paciente().folioPaciente]">
+  <app-avatar [siglas]="siglas()" />
+  <span class="fila-texto">
+    <strong>{{ paciente().nombre }} {{ paciente().apellidos }}</strong>
+    <span class="meta">Folio: <strong>{{ paciente().folioPaciente }}</strong>, {{ paciente().edad }} años, {{ paciente().sexo }}</span>
+  </span>
+  <app-icono class="fila-icono" nombre="chevron" />
+</a>

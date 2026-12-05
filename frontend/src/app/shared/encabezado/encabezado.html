@@ -1,0 +1,23 @@
+<header class="encabezado">
+  <div>
+    @if (volverA(); as destino) {
+      <a class="volver" [routerLink]="destino"><app-icono nombre="volver" [tamano]="18" />{{ etiquetaVolver() }}</a>
+    }
+    <div class="titular">
+      @if (icono(); as nombre) {
+        <app-insignia [icono]="nombre" [tamano]="44" [tamanoIcono]="22" />
+      }
+      <div>
+        <div class="linea-titulo">
+          <h1>{{ titulo() }}</h1>
+          <ng-content select="[junto-titulo]" />
+        </div>
+        @if (subtitulo(); as texto) {
+          <p class="subtitulo">{{ texto }}</p>
+        }
+        <ng-content select="[bajo-titulo]" />
+      </div>
+    </div>
+  </div>
+  <div class="acciones"><ng-content /></div>
+</header>

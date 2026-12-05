@@ -1,0 +1,49 @@
+<aside class="lateral" [class.colapsado]="colapsado()">
+  <div class="cabecera">
+    <a class="marca-enlace" routerLink="/" aria-label="Gestor geriátrico, inicio">
+      <app-marca [tamano]="36" [sobreAzul]="true" />
+      <span class="marca-texto">Gestor Geriátrico</span>
+    </a>
+    <button
+      type="button"
+      class="control"
+      [attr.aria-expanded]="!colapsado()"
+      [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'"
+      (click)="alternar.emit()"
+    >
+      <app-icono [nombre]="colapsado() ? 'maximizar' : 'minimizar'" [tamano]="18" />
+    </button>
+  </div>
+
+  <nav aria-label="Principal">
+    @if (usuario().rol === 'geriatra') {
+      <a class="nav-item" routerLink="/pacientes" routerLinkActive="activo">
+        <app-icono nombre="pacientes" />
+        <span class="nav-texto">Pacientes</span>
+      </a>
+    }
+    @if (usuario().rol === 'administrador') {
+      <a class="nav-item" routerLink="/administracion/solicitudes" routerLinkActive="activo">
+        <app-icono nombre="solicitudes" />
+        <span class="nav-texto">Solicitudes</span>
+      </a>
+    }
+  </nav>
+
+  <div class="usuario">
+    <div class="usuario-datos" [attr.title]="colapsado() ? usuario().email : null">
+      <app-avatar [siglas]="siglas()" [tamano]="40" [invertido]="true" />
+      <div class="usuario-texto">
+        <strong>{{ nombre() || rol() }}</strong>
+        <span>{{ usuario().email }}</span>
+        @if (nombre()) {
+          <span>{{ rol() }}</span>
+        }
+      </div>
+    </div>
+    <button type="button" class="salir" title="Cerrar sesión" (click)="cerrarSesion.emit()">
+      <app-icono nombre="salir" [tamano]="18" />
+      <span class="texto-salir">Cerrar sesión</span>
+    </button>
+  </div>
+</aside>

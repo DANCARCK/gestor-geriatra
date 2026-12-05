@@ -1,0 +1,11 @@
+<label class="buscador">
+  <app-icono nombre="buscar" [tamano]="18" />
+  <input
+    type="search"
+    autocomplete="off"
+    [placeholder]="placeholder()"
+    [attr.aria-label]="etiqueta()"
+    [value]="valor()"
+    (input)="escribir($event)"
+  />
+</label>

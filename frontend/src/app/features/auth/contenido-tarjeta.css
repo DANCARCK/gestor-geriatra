@@ -1,0 +1,17 @@
+h1 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.625rem;
+}
+
+.subtitulo {
+  margin-bottom: 1.75rem;
+  color: var(--texto-2);
+}
+
+.pie {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--texto-2);
+}

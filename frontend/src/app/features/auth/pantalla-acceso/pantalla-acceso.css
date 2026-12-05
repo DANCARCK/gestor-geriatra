@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.pantalla-azul {
+  --foco: #fff;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  background: var(--marino);
+  overflow: hidden;
+}
+
+.tarjeta-acceso {
+  --foco: var(--azul);
+  position: relative;
+  width: 100%;
+  max-width: 26.5rem;
+  padding: 2.5rem 2.25rem 2rem;
+  background: var(--superficie);
+  border-radius: var(--r-tarjeta);
+  box-shadow:
+    0 2px 4px rgba(3, 16, 30, 0.2),
+    0 30px 70px rgba(3, 16, 30, 0.5);
+  animation: entrada 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tarjeta-ancha {
+  max-width: 36rem;
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@media (max-width: 34rem) {
+  .tarjeta-acceso {
+    padding: 2rem 1.25rem 1.5rem;
+  }
+}

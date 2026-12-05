@@ -1,0 +1,37 @@
+<section class="pagina pagina-estrecha">
+  <app-encabezado
+    titulo="Nuevo paciente"
+    subtitulo="Registra sus datos básicos. Después podrás aplicarle las evaluaciones."
+    volverA="/pacientes"
+    etiquetaVolver="Pacientes"
+  />
+  <form class="tarjeta-formulario formulario formulario-doble" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <label class="campo">
+      Nombre
+      <input formControlName="nombre" maxlength="100" autocomplete="off" />
+    </label>
+    <label class="campo">
+      Apellidos
+      <input formControlName="apellidos" maxlength="100" autocomplete="off" />
+    </label>
+    <label class="campo">
+      Fecha de nacimiento
+      <input type="date" formControlName="fechaNacimiento" />
+    </label>
+    <label class="campo">
+      Sexo
+      <select formControlName="sexo">
+        <option value="">Selecciona</option>
+        <option value="femenino">Femenino</option>
+        <option value="masculino">Masculino</option>
+      </select>
+    </label>
+    @if (error(); as mensaje) {
+      <app-alerta class="completo">{{ mensaje }}</app-alerta>
+    }
+    <div class="acciones-formulario completo">
+      <button type="submit" class="boton boton-primario" [disabled]="enviando()">Guardar paciente</button>
+      <a class="boton boton-texto" routerLink="/pacientes">Cancelar</a>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,42 @@
+<section class="pagina">
+  <app-encabezado [titulo]="titulo()" icono="usuario" volverA="/pacientes" etiquetaVolver="Volver al listado de pacientes">
+    @if (paciente(); as actual) {
+      <span junto-titulo class="dato-folio">Folio: <strong>{{ actual.folioPaciente }}</strong></span>
+    }
+    @if (paciente(); as actual) {
+      <app-datos-paciente bajo-titulo [paciente]="actual" />
+    }
+  </app-encabezado>
+  @if (error(); as mensaje) {
+    <app-alerta>{{ mensaje }}</app-alerta>
+  }
+  @if (paciente()) {
+    <div class="barra-seccion">
+      <div class="evaluaciones">
+        <h2>Evaluaciones geriátricas</h2>
+        <p class="meta">Evaluaciones geriátricas disponibles.</p>
+      </div>
+      <app-buscador [(valor)]="busqueda" placeholder="Buscar evaluación" etiqueta="Buscar evaluación" />
+    </div>
+
+    @if (visibles().length === 0) {
+      <app-estado-vacio
+        icono="buscar"
+        titulo="Sin resultados"
+        [texto]="'Ninguna evaluación coincide con «' + busqueda().trim() + '».'"
+      />
+    } @else {
+      <ul class="grupo">
+        @for (evaluacion of visibles(); track evaluacion.tipo) {
+          <li>
+            <app-fila-evaluacion
+              [evaluacion]="evaluacion"
+              [deshabilitada]="abriendo()"
+              (abrir)="abrirTest(evaluacion.tipo, $event)"
+            />
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

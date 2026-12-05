@@ -11,7 +11,7 @@ export interface Paciente {
   edad: number;
 }
 
-export type NuevoPaciente = Omit<Paciente, 'folioPaciente' | 'edad'>;
+export type DatosPacienteNuevo = Omit<Paciente, 'folioPaciente' | 'edad'>;
 
 const URL_BASE = '/api/pacientes';
 
@@ -27,7 +27,7 @@ export class PacientesService {
     return this.http.get<Paciente>(`${URL_BASE}/${encodeURIComponent(folioPaciente)}`);
   }
 
-  crear(datos: NuevoPaciente): Observable<Paciente> {
+  crear(datos: DatosPacienteNuevo): Observable<Paciente> {
     return this.http.post<Paciente>(URL_BASE, datos);
   }
 }
