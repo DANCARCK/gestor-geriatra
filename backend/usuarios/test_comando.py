@@ -6,7 +6,7 @@ from django.test import TestCase
 
 from .models import Rol, Usuario
 
-RUTA_GETPASS = "cuentas.management.commands.crearAdministrador.getpass"
+RUTA_GETPASS = "usuarios.management.commands.crearAdministrador.getpass"
 CONTRASENA_FUERTE = "Clave-Admin-2026-xyz"
 
 

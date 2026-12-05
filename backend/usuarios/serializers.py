@@ -2,8 +2,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as ErrorDjango
 from rest_framework import serializers
 
-from comun.catalogos import Sexo
-from comun.validadores import validarFechaPasada
+from shared.catalogos import Sexo
+from shared.validadores import validarFechaPasada
 
 from .models import SolicitudRegistro
 

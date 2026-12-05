@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SesionService } from './core/sesion/sesion.service';
 import { Icono } from './shared/icono';
@@ -16,6 +16,7 @@ export class App {
   private readonly router = inject(Router);
 
   protected readonly usuario = this.sesion.usuario;
+  protected readonly colapsado = signal(false);
   protected readonly nombre = computed(() => {
     const actual = this.usuario();
     return actual === null ? '' : [actual.nombre, actual.apellidos].filter(Boolean).join(' ');
@@ -25,6 +26,10 @@ export class App {
     return actual === null ? '' : iniciales(actual.nombre, actual.apellidos) || iniciales(actual.email);
   });
   protected readonly rol = computed(() => (this.usuario()?.rol === 'administrador' ? 'Administrador' : 'Geriatra'));
+
+  protected alternarMenu(): void {
+    this.colapsado.update((valor) => !valor);
+  }
 
   protected cerrarSesion(): void {
     this.sesion.cerrar().subscribe({

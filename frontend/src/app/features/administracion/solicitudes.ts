@@ -30,9 +30,8 @@ const VACIOS: Record<EstadoSolicitud, { titulo: string; texto: string }> = {
       gap: 0.5rem;
     }
 
-    .acciones-formulario {
-      display: flex;
-      gap: 0.75rem;
+    .formulario-rechazo {
+      max-width: 34rem;
     }
 
     @media (max-width: 40rem) {
@@ -50,8 +49,8 @@ const VACIOS: Record<EstadoSolicitud, { titulo: string; texto: string }> = {
     }
   `,
   template: `
-    <app-encabezado titulo="Solicitudes de registro" subtitulo="Revisa las cuentas de geriatras que esperan aprobación." />
     <section class="pagina">
+      <app-encabezado titulo="Solicitudes de registro" subtitulo="Revisa las cuentas de geriatras que esperan aprobación." />
       <div class="segmentado" role="group" aria-label="Estado de la solicitud">
         @for (pestana of pestanas; track pestana.estado) {
           <button
@@ -70,7 +69,7 @@ const VACIOS: Record<EstadoSolicitud, { titulo: string; texto: string }> = {
       }
 
       @if (rechazando(); as folio) {
-        <form class="tarjeta tarjeta-formulario formulario" (submit)="$event.preventDefault()">
+        <form class="tarjeta-formulario formulario formulario-rechazo" (submit)="$event.preventDefault()">
           <h2>Rechazar solicitud</h2>
           <label class="campo">
             Motivo del rechazo
@@ -81,7 +80,7 @@ const VACIOS: Record<EstadoSolicitud, { titulo: string; texto: string }> = {
             <button type="button" class="boton boton-peligro" [disabled]="ocupado()" (click)="confirmarRechazo(folio)">
               Confirmar rechazo
             </button>
-            <button type="button" class="boton boton-secundario" (click)="rechazando.set(null)">Cancelar</button>
+            <button type="button" class="boton boton-texto" (click)="rechazando.set(null)">Cancelar</button>
           </div>
         </form>
       }

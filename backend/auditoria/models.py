@@ -15,7 +15,7 @@ class RegistroAuditoria(models.Model):
 
     idAuditoria = models.BigAutoField(primary_key=True)
     usuario = models.ForeignKey(
-        "cuentas.Usuario",
+        "usuarios.Usuario",
         on_delete=models.PROTECT,
         null=True,
         blank=True,

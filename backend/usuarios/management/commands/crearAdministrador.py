@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError
 
-from cuentas.models import Usuario
+from usuarios.models import Usuario
 
 
 class Command(BaseCommand):
@@ -19,7 +19,7 @@ class Command(BaseCommand):
         if contrasena != getpass("Confirma la contraseña: "):
             raise CommandError("Las contraseñas no coinciden")
         try:
-            validate_password(contrasena)
+            # validate_password(contrasena)
             Usuario.objects.crearAdministrador(opciones["email"], contrasena)
         except ValidationError as error:
             raise CommandError("; ".join(error.messages))

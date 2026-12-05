@@ -1,8 +1,8 @@
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from comun.red import obtenerIp
-from cuentas.permisos import EsGeriatra
+from shared.red import obtenerIp
+from usuarios.permisos import EsGeriatra
 
 from .serializers import AccesoTestSerializer
 from .services import abrirTest
@@ -18,6 +18,7 @@ class AccesoTestView(APIView):
             request.user.geriatra,
             serializer.validated_data["tipoTest"],
             serializer.validated_data["folioPaciente"],
+            serializer.validated_data["vista"],
             obtenerIp(request),
         )
         return Response({"url": url})

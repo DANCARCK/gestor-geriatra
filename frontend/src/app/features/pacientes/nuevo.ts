@@ -16,14 +16,14 @@ function fechaNoFutura(control: AbstractControl<string>): ValidationErrors | nul
   selector: 'app-nuevo-paciente',
   imports: [ReactiveFormsModule, RouterLink, Encabezado, Icono],
   template: `
-    <app-encabezado
-      titulo="Nuevo paciente"
-      subtitulo="Registra sus datos básicos. Después podrás aplicarle las evaluaciones."
-      volverA="/pacientes"
-      etiquetaVolver="Pacientes"
-    />
-    <section class="pagina">
-      <form class="tarjeta tarjeta-formulario formulario formulario-doble" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <section class="pagina pagina-estrecha">
+      <app-encabezado
+        titulo="Nuevo paciente"
+        subtitulo="Registra sus datos básicos. Después podrás aplicarle las evaluaciones."
+        volverA="/pacientes"
+        etiquetaVolver="Pacientes"
+      />
+      <form class="tarjeta-formulario formulario formulario-doble" [formGroup]="formulario" (ngSubmit)="enviar()">
         <label class="campo">
           Nombre
           <input formControlName="nombre" maxlength="100" autocomplete="off" />
@@ -49,7 +49,7 @@ function fechaNoFutura(control: AbstractControl<string>): ValidationErrors | nul
         }
         <div class="acciones-formulario completo">
           <button type="submit" class="boton boton-primario" [disabled]="enviando()">Guardar paciente</button>
-          <a class="boton boton-secundario" routerLink="/pacientes">Cancelar</a>
+          <a class="boton boton-texto" routerLink="/pacientes">Cancelar</a>
         </div>
       </form>
     </section>

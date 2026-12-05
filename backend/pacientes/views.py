@@ -2,8 +2,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from comun.red import obtenerIp
-from cuentas.permisos import EsGeriatra
+from shared.red import obtenerIp
+from usuarios.permisos import EsGeriatra
 
 from . import services
 from .serializers import PacienteSerializer

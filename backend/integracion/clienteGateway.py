@@ -9,6 +9,9 @@ from rest_framework.exceptions import APIException
 logger = logging.getLogger(__name__)
 
 TIPOS_TEST = ("katz", "lawton", "sppb", "minicog", "mmse")
+VISTA_FORMULARIO = "formulario"
+VISTA_HISTORIAL = "historial"
+VISTAS = (VISTA_FORMULARIO, VISTA_HISTORIAL)
 
 
 class IntegracionNoConfigurada(APIException):
@@ -41,9 +44,11 @@ def solicitarCodigo(idGeriatra, idPaciente):
         raise GatewayNoDisponible()
 
 
-def crearUrlAcceso(tipoTest, idGeriatra, idPaciente):
+def crearUrlAcceso(tipoTest, idGeriatra, idPaciente, vista=VISTA_FORMULARIO):
     codigo = solicitarCodigo(idGeriatra, idPaciente)
-    return (
-        f"{settings.TESTS_SHELL_URL}/{tipoTest}/form/"
-        f"{quote(idGeriatra, safe='')}/{quote(idPaciente, safe='')}#codigo={quote(codigo, safe='')}"
-    )
+    base = f"{settings.TESTS_SHELL_URL}/{tipoTest}"
+    if vista == VISTA_HISTORIAL:
+        ruta = f"{base}/historial/{quote(idPaciente, safe='')}"
+    else:
+        ruta = f"{base}/form/{quote(idGeriatra, safe='')}/{quote(idPaciente, safe='')}"
+    return f"{ruta}#codigo={quote(codigo, safe='')}"

@@ -2,7 +2,7 @@ from datetime import date
 
 from rest_framework.test import APIClient
 
-from comun.catalogos import Sexo
+from shared.catalogos import Sexo
 
 from .models import Geriatra, Rol, Usuario
 

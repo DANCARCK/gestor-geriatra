@@ -52,7 +52,7 @@ class CalcularEdadTest(SimpleTestCase):
 
 class ManejarExcepcionTest(SimpleTestCase):
     def testUnErrorDeBaseDeDatosResponde503ConMensaje(self):
-        with self.assertLogs("comun.errores", level="ERROR"):
+        with self.assertLogs("shared.errores", level="ERROR"):
             respuesta = manejarExcepcion(DatabaseError("sin conexion"), {})
         self.assertEqual(respuesta.status_code, 503)
         self.assertIn("msg", respuesta.data)

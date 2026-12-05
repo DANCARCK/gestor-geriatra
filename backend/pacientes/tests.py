@@ -3,10 +3,29 @@ from datetime import date
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
 
-from comun.catalogos import Sexo
-from cuentas.pruebas import crearGeriatra
+from shared.catalogos import Sexo
+from shared.pruebas import columnasDeTabla
+from usuarios.pruebas import crearGeriatra
 
 from .models import Paciente
+
+
+class OrdenDeColumnasTest(TestCase):
+    def testLaTablaPacienteTieneSusColumnasEnElOrdenDefinido(self):
+        self.assertEqual(
+            columnasDeTabla("paciente"),
+            [
+                "idPaciente",
+                "idGeriatraResponsable",
+                "folioPaciente",
+                "nombre",
+                "apellidos",
+                "fechaNacimiento",
+                "sexo",
+                "fechaCreacion",
+                "fechaActualizacion",
+            ],
+        )
 
 
 def crearPaciente(geriatra, nombre="Marta"):

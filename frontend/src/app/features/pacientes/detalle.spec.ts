@@ -24,8 +24,20 @@ describe('TestsService', () => {
     TestBed.inject(TestsService).abrir('katz', 'GMSMARTA00001').subscribe();
     const peticion = controlador.expectOne('/api/tests/acceso');
     expect(peticion.request.method).toBe('POST');
-    expect(peticion.request.body).toEqual({ tipoTest: 'katz', folioPaciente: 'GMSMARTA00001' });
+    expect(peticion.request.body).toEqual({ tipoTest: 'katz', folioPaciente: 'GMSMARTA00001', vista: 'formulario' });
     peticion.flush({ url: 'http://shell/katz' });
+    controlador.verify();
+    document.cookie = 'csrftoken=; Max-Age=0; Path=/';
+  });
+
+  it('abrir puede pedir la vista del historial', () => {
+    document.cookie = 'csrftoken=prueba; Path=/';
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const controlador = TestBed.inject(HttpTestingController);
+    TestBed.inject(TestsService).abrir('lawton', 'GMSMARTA00001', 'historial').subscribe();
+    const peticion = controlador.expectOne('/api/tests/acceso');
+    expect(peticion.request.body).toEqual({ tipoTest: 'lawton', folioPaciente: 'GMSMARTA00001', vista: 'historial' });
+    peticion.flush({ url: 'http://shell/lawton/historial/x' });
     controlador.verify();
     document.cookie = 'csrftoken=; Max-Age=0; Path=/';
   });
@@ -38,10 +50,18 @@ describe('Detalle', () => {
   let ventana: { location: { href: string }; close: ReturnType<typeof vi.fn>; opener: unknown };
 
   const html = () => fixture.nativeElement as HTMLElement;
-  const botonTest = (nombre: string) =>
-    Array.from(html().querySelectorAll('button')).find(
-      (b) => b.querySelector('.test-nombre')?.textContent?.trim() === nombre,
+  const filaTest = (nombre: string) =>
+    Array.from(html().querySelectorAll('li')).find((fila) => fila.querySelector('.test-nombre')?.textContent?.trim() === nombre);
+  const botonTest = (nombre: string, accion: 'Test' | 'Histórico' = 'Test') =>
+    Array.from(filaTest(nombre)?.querySelectorAll('button') ?? []).find(
+      (b) => b.textContent?.trim() === accion,
     ) as HTMLButtonElement;
+  const escribirBusqueda = (texto: string) => {
+    const campo = html().querySelector<HTMLInputElement>('input[type="search"]')!;
+    campo.value = texto;
+    campo.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
 
   async function crear(): Promise<void> {
     await TestBed.configureTestingModule({
@@ -66,12 +86,58 @@ describe('Detalle', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('muestra los datos del paciente y un botón por cada test', async () => {
+  it('muestra el paciente y, por cada test, las opciones Test e Histórico', async () => {
     await crear();
     expect(html().textContent).toContain('Marta Ruiz');
     for (const nombre of ['Katz', 'Lawton', 'SPPB', 'MiniCog', 'MMSE']) {
-      expect(botonTest(nombre)).toBeDefined();
+      expect(botonTest(nombre, 'Test')).toBeDefined();
+      expect(botonTest(nombre, 'Histórico')).toBeDefined();
     }
+  });
+
+  it('muestra el folio junto al nombre y debajo nacimiento, edad y género rotulados, con el enlace de volver explícito', async () => {
+    await crear();
+    const folio = html().querySelector('.dato-folio')!;
+    expect(folio.textContent).toContain('Folio:');
+    expect(folio.querySelector('strong')!.textContent).toBe('GMSMARTA00001');
+    const datos = html().querySelector('.datos-paciente')!.textContent!;
+    expect(datos).toContain('Fecha de nacimiento:');
+    expect(datos).toContain('1950');
+    expect(datos).toContain('Edad: 76 años');
+    expect(datos).toContain('Género: femenino');
+    expect(html().querySelector('a.volver')?.textContent).toContain('Volver al listado de pacientes');
+    expect(html().querySelector('dl')).toBeNull();
+  });
+
+  it('el buscador filtra las evaluaciones por nombre o descripción, sin acentos', async () => {
+    await crear();
+    escribirBusqueda('evaluacion');
+    expect(filaTest('MMSE')).toBeDefined();
+    expect(filaTest('MiniCog')).toBeUndefined();
+    expect(filaTest('Katz')).toBeUndefined();
+
+    escribirBusqueda('LAWTON');
+    expect(filaTest('Lawton')).toBeDefined();
+    expect(filaTest('MMSE')).toBeUndefined();
+  });
+
+  it('indica cuando ninguna evaluación coincide con la búsqueda', async () => {
+    await crear();
+    escribirBusqueda('zzzz');
+    expect(html().textContent).toContain('Sin resultados');
+    expect(html().querySelector('ul')).toBeNull();
+  });
+
+  it('Histórico pide la vista del historial y abre la URL recibida', async () => {
+    const respuesta = new Subject<{ url: string }>();
+    abrir.mockReturnValue(respuesta);
+    await crear();
+
+    botonTest('Lawton', 'Histórico').click();
+    expect(abrir).toHaveBeenCalledWith('lawton', 'GMSMARTA00001', 'historial');
+
+    respuesta.next({ url: 'http://shell/lawton/historial/b#codigo=xyz' });
+    expect(ventana.location.href).toBe('http://shell/lawton/historial/b#codigo=xyz');
   });
 
   it('muestra "Paciente no encontrado" con 404', async () => {
@@ -89,7 +155,7 @@ describe('Detalle', () => {
     expect(window.open).toHaveBeenCalledTimes(1);
     expect(ventana.opener).toBeNull();
     expect(ventana.location.href).toBe('');
-    expect(abrir).toHaveBeenCalledWith('katz', 'GMSMARTA00001');
+    expect(abrir).toHaveBeenCalledWith('katz', 'GMSMARTA00001', 'formulario');
 
     respuesta.next({ url: 'http://shell/katz/form/a/b#codigo=xyz' });
     expect(ventana.location.href).toBe('http://shell/katz/form/a/b#codigo=xyz');

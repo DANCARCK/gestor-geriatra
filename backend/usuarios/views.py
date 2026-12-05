@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from comun.red import obtenerIp
+from shared.red import obtenerIp
 
 from . import services
 from .models import SolicitudRegistro

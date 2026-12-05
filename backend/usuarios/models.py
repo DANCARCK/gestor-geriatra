@@ -2,8 +2,8 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models import Q
 
-from comun.folios import generarFolio
-from comun.models import ConFechas, Persona
+from shared.folios import generarFolio
+from shared.models import ConFechas, Persona
 
 
 class Rol(models.Model):

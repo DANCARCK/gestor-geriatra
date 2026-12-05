@@ -1,6 +1,6 @@
 from django.test import TestCase
 
-from cuentas.pruebas import crearGeriatra
+from usuarios.pruebas import crearGeriatra
 
 from .models import RegistroAuditoria
 

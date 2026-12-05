@@ -1,7 +1,7 @@
 from django.test import TestCase
 
 from auditoria.models import RegistroAuditoria
-from cuentas.pruebas import clienteConSesion, crearAdministrador, crearGeriatra
+from usuarios.pruebas import clienteConSesion, crearAdministrador, crearGeriatra
 from rest_framework.test import APIClient
 
 from .models import Paciente

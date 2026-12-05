@@ -1,7 +1,7 @@
 from django.db import models
 
-from comun.folios import generarFolio
-from comun.models import Persona
+from shared.folios import generarFolio
+from shared.models import Persona
 
 
 class PacienteQuerySet(models.QuerySet):
@@ -13,7 +13,7 @@ class Paciente(Persona):
     idPaciente = models.AutoField(primary_key=True)
     folioPaciente = models.CharField(max_length=20, unique=True, editable=False, default=generarFolio)
     geriatraResponsable = models.ForeignKey(
-        "cuentas.Geriatra", on_delete=models.PROTECT, db_column="idGeriatraResponsable", related_name="pacientes"
+        "usuarios.Geriatra", on_delete=models.PROTECT, db_column="idGeriatraResponsable", related_name="pacientes"
     )
 
     objects = PacienteQuerySet.as_manager()

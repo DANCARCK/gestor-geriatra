@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from comun.folios import validarPrefijoSistema
+from shared.folios import validarPrefijoSistema
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,8 +20,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "corsheaders",
     "rest_framework",
-    "comun",
-    "cuentas",
+    "shared",
+    "usuarios",
     "pacientes",
     "auditoria",
     "integracion",
@@ -36,8 +36,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 ]
 
-AUTH_USER_MODEL = "cuentas.Usuario"
-AUTHENTICATION_BACKENDS = ["cuentas.backends.BackendUsuarios"]
+AUTH_USER_MODEL = "usuarios.Usuario"
+AUTHENTICATION_BACKENDS = ["usuarios.backends.BackendUsuarios"]
 
 PASSWORD_HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
@@ -84,11 +84,11 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["cuentas.autenticacion.SesionConCsrf"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["usuarios.autenticacion.SesionConCsrf"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
-    "EXCEPTION_HANDLER": "comun.errores.manejarExcepcion",
+    "EXCEPTION_HANDLER": "shared.errores.manejarExcepcion",
     "UNAUTHENTICATED_USER": None,
     "DEFAULT_THROTTLE_RATES": {"login": "10/min", "solicitud": "5/hour"},
 }

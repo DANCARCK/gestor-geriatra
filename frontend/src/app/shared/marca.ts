@@ -21,6 +21,6 @@ export class Marca {
   readonly tamano = input(40);
   readonly sobreAzul = input(false);
 
-  protected readonly fondo = computed(() => (this.sobreAzul() ? '#ffffff' : '#0b4fd0'));
-  protected readonly trazo = computed(() => (this.sobreAzul() ? '#0b4fd0' : '#ffffff'));
+  protected readonly fondo = computed(() => (this.sobreAzul() ? '#ffffff' : '#0a365c'));
+  protected readonly trazo = computed(() => (this.sobreAzul() ? '#0a365c' : '#ffffff'));
 }

@@ -1,28 +1,39 @@
-<div class="shell" [class.con-sesion]="usuario() !== null">
+<div class="shell" [class.con-sesion]="usuario() !== null" [class.colapsado]="colapsado()">
   @if (usuario(); as actual) {
     <aside class="lateral">
-      <a class="marca-enlace" routerLink="/">
-        <app-marca [tamano]="36" [sobreAzul]="true" />
-        <span>Gestor geriátrico</span>
-      </a>
+      <div class="cabecera">
+        <a class="marca-enlace" routerLink="/" aria-label="Gestor geriátrico, inicio">
+          <app-marca [tamano]="36" [sobreAzul]="true" />
+          <span class="marca-texto">Gestor Geriátrico</span>
+        </a>
+        <button
+          type="button"
+          class="control"
+          [attr.aria-expanded]="!colapsado()"
+          [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'"
+          (click)="alternarMenu()"
+        >
+          <app-icono [nombre]="colapsado() ? 'maximizar' : 'minimizar'" [tamano]="18" />
+        </button>
+      </div>
 
       <nav aria-label="Principal">
         @if (actual.rol === 'geriatra') {
           <a class="nav-item" routerLink="/pacientes" routerLinkActive="activo">
             <app-icono nombre="pacientes" />
-            <span>Pacientes</span>
+            <span class="nav-texto">Pacientes</span>
           </a>
         }
         @if (actual.rol === 'administrador') {
           <a class="nav-item" routerLink="/administracion/solicitudes" routerLinkActive="activo">
             <app-icono nombre="solicitudes" />
-            <span>Solicitudes</span>
+            <span class="nav-texto">Solicitudes</span>
           </a>
         }
       </nav>
 
       <div class="usuario">
-        <div class="usuario-datos">
+        <div class="usuario-datos" [attr.title]="colapsado() ? actual.email : null">
           <span class="avatar">{{ siglas() }}</span>
           <div class="usuario-texto">
             <strong>{{ nombre() || rol() }}</strong>
@@ -32,7 +43,7 @@
             }
           </div>
         </div>
-        <button type="button" class="salir" (click)="cerrarSesion()">
+        <button type="button" class="salir" title="Cerrar sesión" (click)="cerrarSesion()">
           <app-icono nombre="salir" [tamano]="18" />
           <span class="texto-salir">Cerrar sesión</span>
         </button>
@@ -40,6 +51,17 @@
     </aside>
   }
   <main class="contenido">
+    <!-- @if (usuario(); as actual) {
+      <p class="bienvenida">
+        <span class="bienvenida-icono"><app-icono nombre="usuario" [tamano]="20" /></span>
+        <span>
+          Bienvenido, <strong>{{ rol() }}</strong>
+          @if (nombre()) {
+            <span class="bienvenida-nombre">{{ nombre() }}</span>
+          }
+        </span>
+      </p>
+    } -->
     <router-outlet />
   </main>
 </div>

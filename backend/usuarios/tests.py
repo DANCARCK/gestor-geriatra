@@ -3,8 +3,29 @@ from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from shared.pruebas import columnasDeTabla
+
 from .models import Geriatra, Rol, SolicitudRegistro, Usuario
 from .pruebas import CONTRASENA_PRUEBA, crearGeriatra
+
+
+class OrdenDeColumnasTest(TestCase):
+    def testLaTablaGeriatraTieneSusColumnasEnElOrdenDefinido(self):
+        self.assertEqual(
+            columnasDeTabla("geriatra"),
+            [
+                "idGeriatra",
+                "idUsuario",
+                "folioGeriatra",
+                "cedulaProfesional",
+                "nombre",
+                "apellidos",
+                "fechaNacimiento",
+                "sexo",
+                "fechaCreacion",
+                "fechaActualizacion",
+            ],
+        )
 
 
 class RolesInicialesTest(TestCase):

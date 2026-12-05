@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from comun.validadores import validarFechaPasada
+from shared.validadores import validarFechaPasada
 
 from .models import Paciente
 

@@ -7,7 +7,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from auditoria.models import RegistroAuditoria
 from auditoria.services import registrarAuditoria
-from comun.red import obtenerIp
+from shared.red import obtenerIp
 
 from .excepciones import CredencialesInvalidas, CuentaNoActiva, SolicitudYaRevisada
 from .models import Geriatra, Rol, SolicitudRegistro, Usuario
