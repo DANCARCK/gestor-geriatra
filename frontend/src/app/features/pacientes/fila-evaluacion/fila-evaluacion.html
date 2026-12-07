@@ -1,14 +1,28 @@
 <div class="fila fila-test">
   <span class="fila-texto">
     <span class="test-nombre">{{ evaluacion().nombre }}</span>
-    <span class="test-descripcion">{{ evaluacion().descripcion }}</span>
+    <span class="test-descripcion">
+      @if (evaluacion().ultimo; as ultimo) {
+        Último: {{ ultimo.fechaCreacion | date: 'dd/MM/yyyy' }}
+        @if (ultimo.interpretacion) {
+          · {{ ultimo.interpretacion }}
+        }
+        @if (ultimo.resultado !== null && ultimo.resultado !== undefined) {
+          ({{ ultimo.resultado }})
+        }
+      } @else if (noDisponible()) {
+        Servicio no disponible por ahora
+      } @else {
+        Sin registros
+      }
+    </span>
   </span>
   <span class="acciones-fila">
     <button
       type="button"
       class="boton boton-primario boton-chico"
       [attr.aria-label]="'Registrar test ' + evaluacion().nombre"
-      [disabled]="deshabilitada()"
+      [disabled]="deshabilitada() || noDisponible()"
       (click)="abrir.emit('formulario')"
     >
       <app-icono nombre="archivo" [tamano]="16" />
@@ -18,7 +32,7 @@
       type="button"
       class="boton boton-secundario boton-chico"
       [attr.aria-label]="'Ver histórico de ' + evaluacion().nombre"
-      [disabled]="deshabilitada()"
+      [disabled]="deshabilitada() || noDisponible() || sinRegistros()"
       (click)="abrir.emit('historial')"
     >
       <app-icono nombre="grafica" [tamano]="16" />

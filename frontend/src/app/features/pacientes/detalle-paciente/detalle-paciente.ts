@@ -9,10 +9,9 @@ import { Encabezado } from '../../../shared/encabezado/encabezado';
 import { EstadoVacio } from '../../../shared/estado-vacio/estado-vacio';
 import { coincide } from '../../../shared/utilidades/busqueda';
 import { DatosPaciente } from '../datos-paciente/datos-paciente';
-import { EVALUACIONES } from '../evaluaciones';
 import { FilaEvaluacion } from '../fila-evaluacion/fila-evaluacion';
 import { Paciente, PacientesService } from '../pacientes.service';
-import { TestsService, TipoTest, VistaTest } from '../tests.service';
+import { ResumenTest, TestsService, TipoTest, VistaTest } from '../tests.service';
 
 @Component({
   selector: 'app-detalle-paciente',
@@ -30,8 +29,11 @@ export class DetallePaciente implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly abriendo = signal(false);
   protected readonly busqueda = signal('');
+  protected readonly evaluaciones = signal<ResumenTest[]>([]);
+  protected readonly cargandoTests = signal(false);
+  protected readonly errorTests = signal<string | null>(null);
   protected readonly visibles = computed(() =>
-    EVALUACIONES.filter((evaluacion) => coincide(this.busqueda(), evaluacion.nombre, evaluacion.descripcion)),
+    this.evaluaciones().filter((evaluacion) => coincide(this.busqueda(), evaluacion.nombre, evaluacion.tipoTest)),
   );
   protected readonly titulo = computed(() => {
     const actual = this.paciente();
@@ -41,10 +43,26 @@ export class DetallePaciente implements OnInit {
   ngOnInit(): void {
     this.folioPaciente = this.ruta.snapshot.paramMap.get('folioPaciente') ?? '';
     this.pacientes.obtener(this.folioPaciente).subscribe({
-      next: (paciente) => this.paciente.set(paciente),
+      next: (paciente) => {
+        this.paciente.set(paciente);
+        this.cargarTests();
+      },
       error: (error: unknown) =>
         this.error.set(error instanceof HttpErrorResponse && error.status === 404 ? 'Paciente no encontrado' : mensajeDeError(error)),
     });
+  }
+
+  /** Los tests salen del gateway (catálogo + último resultado del paciente); aquí no hay lista escrita. */
+  protected cargarTests(): void {
+    this.cargandoTests.set(true);
+    this.errorTests.set(null);
+    this.serviciosTests
+      .resumen(this.folioPaciente)
+      .pipe(finalize(() => this.cargandoTests.set(false)))
+      .subscribe({
+        next: ({ tests }) => this.evaluaciones.set(tests),
+        error: (error: unknown) => this.errorTests.set(mensajeDeError(error)),
+      });
   }
 
   protected abrirTest(tipo: TipoTest, vista: VistaTest): void {

@@ -4,8 +4,8 @@ from rest_framework.views import APIView
 from shared.red import obtenerIp
 from usuarios.permisos import EsGeriatra
 
-from .serializers import AccesoTestSerializer
-from .services import abrirTest
+from .serializers import AccesoTestSerializer, ConsultaResumenSerializer
+from .services import abrirTest, catalogoTests, resumenTests
 
 
 class AccesoTestView(APIView):
@@ -22,3 +22,23 @@ class AccesoTestView(APIView):
             obtenerIp(request),
         )
         return Response({"url": url})
+
+
+class CatalogoTestsView(APIView):
+    """Tests que el gateway tiene habilitados y si responden; el gestor no los lleva escritos."""
+
+    permission_classes = [EsGeriatra]
+
+    def get(self, request):
+        return Response(catalogoTests(request.user.geriatra))
+
+
+class ResumenTestsView(APIView):
+    """Por test: si el paciente tiene registros y el ultimo. `?tests=katz,mmse` limita la consulta."""
+
+    permission_classes = [EsGeriatra]
+
+    def get(self, request, folioPaciente):
+        consulta = ConsultaResumenSerializer(data=request.query_params)
+        consulta.is_valid(raise_exception=True)
+        return Response(resumenTests(request.user.geriatra, folioPaciente, consulta.validated_data.get("tests")))

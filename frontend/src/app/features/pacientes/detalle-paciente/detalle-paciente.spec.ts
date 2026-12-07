@@ -4,12 +4,35 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { Subject, of, throwError } from 'rxjs';
 import { MARTA } from '../pacientes.fixture';
 import { PacientesService } from '../pacientes.service';
-import { TestsService } from '../tests.service';
+import { ResumenPaciente, ResumenTest, TestsService } from '../tests.service';
 import { DetallePaciente } from './detalle-paciente';
+
+const test = (tipoTest: string, nombre: string, estado: ResumenTest['estado'] = 'sin_registros'): ResumenTest => ({
+  tipoTest,
+  nombre,
+  estado,
+  tieneRegistros: estado === 'no_disponible' ? null : estado === 'con_registros',
+  ultimo: estado === 'con_registros' ? { idTest: 1, fechaCreacion: '2026-12-06', resultado: 6, interpretacion: 'Total Independencia' } : null,
+  error: null,
+});
+
+const RESUMEN: ResumenPaciente = {
+  idPaciente: 'GMSMARTA00001',
+  idGeriatra: 'GMSG1',
+  tests: [
+    test('katz', 'Katz', 'con_registros'),
+    test('lawton', 'Lawton', 'con_registros'),
+    test('sppb', 'SPPB'),
+    test('minicog', 'MiniCog'),
+    test('mmse', 'MMSE'),
+    test('diaz-veiga', 'Díaz-Veiga', 'no_disponible'),
+  ],
+};
 
 describe('DetallePaciente', () => {
   const obtener = vi.fn();
   const abrir = vi.fn();
+  const resumen = vi.fn();
   let fixture: ComponentFixture<DetallePaciente>;
   let ventana: { location: { href: string }; close: ReturnType<typeof vi.fn>; opener: unknown };
 
@@ -34,7 +57,7 @@ describe('DetallePaciente', () => {
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ folioPaciente: 'GMSMARTA00001' }) } } },
         { provide: PacientesService, useValue: { obtener } },
-        { provide: TestsService, useValue: { abrir } },
+        { provide: TestsService, useValue: { abrir, resumen } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(DetallePaciente);
@@ -44,6 +67,7 @@ describe('DetallePaciente', () => {
   beforeEach(() => {
     obtener.mockReset().mockReturnValue(of(MARTA));
     abrir.mockReset();
+    resumen.mockReset().mockReturnValue(of(RESUMEN));
     ventana = { location: { href: '' }, close: vi.fn(), opener: 'ventana-original' };
     vi.spyOn(window, 'open').mockReturnValue(ventana as unknown as Window);
   });
@@ -57,6 +81,33 @@ describe('DetallePaciente', () => {
       expect(botonTest(nombre, 'Test')).toBeDefined();
       expect(botonTest(nombre, 'Histórico')).toBeDefined();
     }
+  });
+
+  it('la lista sale del resumen del gateway: un test nuevo aparece sin cambiar el gestor', async () => {
+    await crear();
+    expect(resumen).toHaveBeenCalledWith('GMSMARTA00001');
+    expect(filaTest('Díaz-Veiga')).toBeDefined();
+  });
+
+  it('muestra el último resultado y bloquea el histórico donde no hay registros o el servicio no responde', async () => {
+    await crear();
+    expect(filaTest('Katz')!.textContent).toContain('Total Independencia');
+    expect(filaTest('SPPB')!.textContent).toContain('Sin registros');
+    expect(botonTest('SPPB', 'Histórico').disabled).toBe(true);
+    expect(botonTest('SPPB', 'Test').disabled).toBe(false);
+    expect(botonTest('Katz', 'Histórico').disabled).toBe(false);
+    expect(botonTest('Díaz-Veiga', 'Test').disabled).toBe(true);
+  });
+
+  it('si el resumen falla muestra el error y permite reintentar', async () => {
+    resumen.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 502, error: { msg: 'No se pudo contactar al servicio de tests' } })));
+    await crear();
+    expect(html().textContent).toContain('servicio de tests');
+    expect(filaTest('Katz')).toBeUndefined();
+    Array.from(html().querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Reintentar')!.click();
+    fixture.detectChanges();
+    expect(resumen).toHaveBeenCalledTimes(2);
+    expect(filaTest('Katz')).toBeDefined();
   });
 
   it('muestra el folio junto al nombre y debajo nacimiento, edad y género rotulados, con el enlace de volver explícito', async () => {
@@ -73,11 +124,11 @@ describe('DetallePaciente', () => {
     expect(html().querySelector('dl')).toBeNull();
   });
 
-  it('el buscador filtra las evaluaciones por nombre o descripción, sin acentos', async () => {
+  it('el buscador filtra las evaluaciones por nombre o identificador, sin acentos', async () => {
     await crear();
-    escribirBusqueda('evaluacion');
-    expect(filaTest('MMSE')).toBeDefined();
-    expect(filaTest('MiniCog')).toBeUndefined();
+    escribirBusqueda('diaz');
+    expect(filaTest('Díaz-Veiga')).toBeDefined();
+    expect(filaTest('MMSE')).toBeUndefined();
     expect(filaTest('Katz')).toBeUndefined();
 
     escribirBusqueda('LAWTON');

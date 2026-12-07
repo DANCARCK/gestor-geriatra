@@ -19,7 +19,14 @@
       <app-buscador [(valor)]="busqueda" placeholder="Buscar evaluación" etiqueta="Buscar evaluación" />
     </div>
 
-    @if (visibles().length === 0) {
+    @if (errorTests(); as mensaje) {
+      <app-alerta>{{ mensaje }}</app-alerta>
+      <button type="button" class="boton boton-secundario boton-chico" (click)="cargarTests()">Reintentar</button>
+    } @else if (cargandoTests()) {
+      <p class="meta" role="status">Cargando evaluaciones…</p>
+    } @else if (evaluaciones().length === 0) {
+      <app-estado-vacio icono="buscar" titulo="Sin evaluaciones" texto="El servicio de tests no tiene evaluaciones habilitadas." />
+    } @else if (visibles().length === 0) {
       <app-estado-vacio
         icono="buscar"
         titulo="Sin resultados"
@@ -27,12 +34,12 @@
       />
     } @else {
       <ul class="grupo">
-        @for (evaluacion of visibles(); track evaluacion.tipo) {
+        @for (evaluacion of visibles(); track evaluacion.tipoTest) {
           <li>
             <app-fila-evaluacion
               [evaluacion]="evaluacion"
               [deshabilitada]="abriendo()"
-              (abrir)="abrirTest(evaluacion.tipo, $event)"
+              (abrir)="abrirTest(evaluacion.tipoTest, $event)"
             />
           </li>
         }

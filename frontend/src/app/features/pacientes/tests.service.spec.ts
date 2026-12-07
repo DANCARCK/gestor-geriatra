@@ -28,4 +28,35 @@ describe('TestsService', () => {
     controlador.verify();
     document.cookie = 'csrftoken=; Max-Age=0; Path=/';
   });
+
+  it('catalogo consulta los tests habilitados en el gateway', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const controlador = TestBed.inject(HttpTestingController);
+    let recibido: unknown;
+    TestBed.inject(TestsService).catalogo().subscribe((catalogo) => (recibido = catalogo));
+    const peticion = controlador.expectOne('/api/tests/catalogo');
+    expect(peticion.request.method).toBe('GET');
+    const cuerpo = { total: 1, disponibles: 1, tests: [{ tipoTest: 'katz', nombre: 'Índice de Katz', disponible: true }] };
+    peticion.flush(cuerpo);
+    expect(recibido).toEqual(cuerpo);
+    controlador.verify();
+  });
+
+  it('resumen pide todos los tests del paciente o solo los indicados', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const controlador = TestBed.inject(HttpTestingController);
+    const servicio = TestBed.inject(TestsService);
+
+    servicio.resumen('GMSMARTA00001').subscribe();
+    const todos = controlador.expectOne('/api/tests/resumen/GMSMARTA00001');
+    expect(todos.request.method).toBe('GET');
+    expect(todos.request.params.keys()).toEqual([]);
+    todos.flush({ idPaciente: 'x', idGeriatra: 'y', tests: [] });
+
+    servicio.resumen('GMSMARTA00001', ['katz', 'mmse']).subscribe();
+    const algunos = controlador.expectOne((r) => r.url === '/api/tests/resumen/GMSMARTA00001');
+    expect(algunos.request.params.get('tests')).toBe('katz,mmse');
+    algunos.flush({ idPaciente: 'x', idGeriatra: 'y', tests: [] });
+    controlador.verify();
+  });
 });
