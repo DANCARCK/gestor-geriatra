@@ -147,8 +147,9 @@ Segunda versión del diseño (la primera tenía banda azul de encabezado y mucha
 - La seguridad es prioritaria (datos médicos de pacientes posiblemente reales).
 
 **Nomenclatura** (igual en backend y frontend)
-- Clases, componentes, servicios: `PascalCase`. Métodos, funciones y variables: `camelCase`. Tablas de BD: `camelCase`, en español.
+- Clases, componentes, servicios: `PascalCase`. Métodos, funciones y variables: `camelCase`. Tablas de BD: `camelCase`, en español y en plural.
 - Backend Python: el código propio usa `camelCase`. Los nombres que impone el framework (`get`, `post`, `setUp`, `db_table`, `on_delete`, `get_queryset`, `get_permissions`, `is_active`, `last_login`, `password`, `status_code`, `default_detail`) y los módulos/paquetes (`lowercase`, p. ej. `services.py`, `test_sesion.py`) no se renombran. Los métodos de prueba van en `camelCase` con prefijo `test`.
+
 
 **Errores**
 - Capturar excepciones (`try/except` en Python, `try/catch` o `catchError` en Angular) en operaciones críticas: BD, archivos, peticiones externas.
