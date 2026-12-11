@@ -1,0 +1,48 @@
+.informe-test {
+  break-inside: avoid;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+}
+
+.tabla-informe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla-informe th,
+.tabla-informe td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla-informe th {
+  font-weight: 600;
+  color: var(--texto-2);
+  background: var(--fondo);
+}
+
+.tabla-informe thead {
+  display: table-header-group;
+}
+
+.tabla-informe tr {
+  break-inside: avoid;
+}
+
+.aviso-incompleto {
+  color: var(--peligro);
+}
+
+@media print {
+  .tabla-informe th {
+    background: none;
+  }
+
+  .aviso-incompleto {
+    color: inherit;
+  }
+}

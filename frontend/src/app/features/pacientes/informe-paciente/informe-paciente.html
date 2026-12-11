@@ -1,0 +1,134 @@
+<section class="pagina">
+  <app-encabezado
+    class="no-imprimir"
+    titulo="Informe del paciente"
+    icono="archivo"
+    [volverA]="rutaPaciente"
+    etiquetaVolver="Volver al paciente"
+  >
+    <button type="button" class="boton boton-secundario" [disabled]="informe() === null || actualizando()" (click)="actualizar()">
+      <app-icono nombre="actualizar" [tamano]="18" />
+      Actualizar informe
+    </button>
+    <button type="button" class="boton boton-primario" [disabled]="informe() === null" (click)="imprimir()">
+      <app-icono nombre="imprimir" [tamano]="18" />
+      Imprimir / guardar PDF
+    </button>
+  </app-encabezado>
+
+  @if (error(); as mensaje) {
+    <div class="aviso no-imprimir">
+      <app-alerta>{{ mensaje }}</app-alerta>
+      @if (informe() === null) {
+        <button type="button" class="boton boton-secundario boton-chico" (click)="cargar()">Reintentar</button>
+      }
+    </div>
+  }
+
+  @if (informe(); as actual) {
+    <article class="hoja">
+      <header class="hoja-cabecera">
+        <h1>Informe sobre la capacidad funcional</h1>
+        <p class="subtitulo">Evaluación integral geriátrica</p>
+      </header>
+
+      <section class="seccion">
+        <h2>1. Identificación del paciente</h2>
+        <dl class="datos">
+          <div>
+            <dt>Nombre</dt>
+            <dd>{{ actual.paciente.nombre }} {{ actual.paciente.apellidos }}</dd>
+          </div>
+          <div>
+            <dt>Folio</dt>
+            <dd class="folio">{{ actual.paciente.folioPaciente }}</dd>
+          </div>
+          <div>
+            <dt>Fecha de nacimiento</dt>
+            <dd>{{ actual.paciente.fechaNacimiento | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+          <div>
+            <dt>Edad</dt>
+            <dd>{{ actual.paciente.edad }} años</dd>
+          </div>
+          <div>
+            <dt>Género</dt>
+            <dd>{{ actual.paciente.sexo }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="seccion">
+        <h2>2. Geriatra responsable</h2>
+        <dl class="datos">
+          <div>
+            <dt>Nombre</dt>
+            <dd>{{ actual.geriatra.nombre }} {{ actual.geriatra.apellidos }}</dd>
+          </div>
+          <div>
+            <dt>Cédula profesional</dt>
+            <dd>{{ actual.geriatra.cedulaProfesional }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (actual.tests.length === 0) {
+        <app-estado-vacio
+          icono="buscar"
+          titulo="No hay evaluaciones habilitadas"
+          texto="El servicio de tests no tiene evaluaciones habilitadas, por lo que el informe no incluye resultados."
+        />
+      } @else if (testsConRegistros().length === 0) {
+        <app-estado-vacio
+          icono="buscar"
+          titulo="Sin evaluaciones registradas"
+          texto="Este paciente aún no tiene resultados de evaluaciones, por lo que el informe no incluye resultados."
+        />
+      } @else {
+        <section class="seccion">
+          <h2>3. Resumen de evaluaciones</h2>
+          <table class="resumen">
+            <thead>
+              <tr>
+                <th scope="col">Test</th>
+                <th scope="col">Último registro</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Interpretación</th>
+                <th scope="col">Cambio</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of resumen(); track fila.tipoTest) {
+                <tr>
+                  <th scope="row">{{ fila.nombre }}</th>
+                  <td>{{ fila.fecha | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ fila.resultado }}</td>
+                  <td>{{ fila.interpretacion }}</td>
+                  <td>{{ fila.cambio }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="seccion seccion-historico">
+          <h2>4. Histórico por test</h2>
+          @for (test of testsConRegistros(); track test.tipoTest) {
+            <app-informe-test [test]="test" />
+          }
+        </section>
+      }
+
+      @if (avisoIncompleto(); as aviso) {
+        <p class="mensaje aviso-incompleto">{{ aviso }}</p>
+      }
+
+      <footer class="pie">
+        <p>Generado el {{ actual.generadoEn | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p>Documento confidencial</p>
+      </footer>
+    </article>
+  } @else if (cargando()) {
+    <p class="meta no-imprimir" role="status">Cargando informe…</p>
+  }
+</section>

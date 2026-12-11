@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { mensajeDeError } from '../../../core/errores/mensaje-error';
 import { Alerta } from '../../../shared/alerta/alerta';
 import { Buscador } from '../../../shared/buscador/buscador';
 import { Encabezado } from '../../../shared/encabezado/encabezado';
 import { EstadoVacio } from '../../../shared/estado-vacio/estado-vacio';
+import { Icono } from '../../../shared/icono/icono';
 import { coincide } from '../../../shared/utilidades/busqueda';
 import { DatosPaciente } from '../datos-paciente/datos-paciente';
 import { FilaEvaluacion } from '../fila-evaluacion/fila-evaluacion';
@@ -15,7 +16,7 @@ import { ResumenTest, TestsService, TipoTest, VistaTest } from '../tests.service
 
 @Component({
   selector: 'app-detalle-paciente',
-  imports: [Alerta, Buscador, DatosPaciente, Encabezado, EstadoVacio, FilaEvaluacion],
+  imports: [Alerta, Buscador, DatosPaciente, Encabezado, EstadoVacio, FilaEvaluacion, Icono, RouterLink],
   templateUrl: './detalle-paciente.html',
   styleUrl: './detalle-paciente.css',
 })

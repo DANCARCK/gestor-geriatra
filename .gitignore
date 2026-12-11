@@ -1,3 +1,25 @@
 .env
 __pycache__/
 *.pyc
+
+# No necesario para ejecutar el proyecto
+# Documentación y notas de trabajo
+/docs
+/.superpowers
+CLAUDE.md
+*.pdf
+*.docx
+*.pptx
+*.xlsx
+*.zip
+# Configuración local de asistentes y editores
+.claude/
+.idea/
+.vscode/
+# Generados
+node_modules/
+.angular/
+dist/
+*.log
+.DS_Store
+Thumbs.db

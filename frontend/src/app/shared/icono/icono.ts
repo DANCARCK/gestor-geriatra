@@ -15,6 +15,8 @@ import {
   LucideMaximize2,
   LucideMinimize2,
   LucidePlus,
+  LucidePrinter,
+  LucideRefreshCw,
   LucideSearch,
   LucideUsers,
 } from '@lucide/angular';
@@ -34,6 +36,8 @@ const ICONOS = {
   usuario: LucideCircleUserRound.icon,
   archivo: LucideFileText.icon,
   grafica: LucideChartLine.icon,
+  imprimir: LucidePrinter.icon,
+  actualizar: LucideRefreshCw.icon,
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;

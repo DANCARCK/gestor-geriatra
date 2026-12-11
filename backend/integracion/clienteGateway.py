@@ -95,11 +95,22 @@ def obtenerCatalogo(idGeriatra):
     return _consultar("/api/tests", token)
 
 
+def consultarResumen(token, idPaciente, tests=None):
+    """Resumen por test con un token ya emitido, para reutilizarlo en varias consultas."""
+    parametros = {"tests": ",".join(tests)} if tests else None
+    return _consultar(f"/api/tests/paciente/{quote(idPaciente, safe='')}/resumen", token, parametros)
+
+
+def obtenerHistorial(token, tipoTest, idPaciente, tamano=10):
+    """Ultimos registros de un test del paciente, del mas reciente al mas antiguo."""
+    ruta = f"/api/tests/{quote(tipoTest, safe='')}/pacientes/{quote(idPaciente, safe='')}/historial"
+    return _consultar(ruta, token, {"page": 1, "size": tamano})
+
+
 def obtenerResumen(idGeriatra, idPaciente, tests=None):
     """Por test: si el paciente tiene registros y cual fue el ultimo."""
     token = solicitarToken(idGeriatra, idPaciente)
-    parametros = {"tests": ",".join(tests)} if tests else None
-    return _consultar(f"/api/tests/paciente/{quote(idPaciente, safe='')}/resumen", token, parametros)
+    return consultarResumen(token, idPaciente, tests)
 
 
 def tiposTestHabilitados(idGeriatra):

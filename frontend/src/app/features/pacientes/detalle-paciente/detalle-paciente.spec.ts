@@ -110,18 +110,24 @@ describe('DetallePaciente', () => {
     expect(filaTest('Katz')).toBeDefined();
   });
 
-  it('muestra el folio junto al nombre y debajo nacimiento, edad y género rotulados, con el enlace de volver explícito', async () => {
+  it('muestra debajo del nombre folio, género, nacimiento y edad rotulados, con el enlace de volver explícito', async () => {
     await crear();
-    const folio = html().querySelector('.dato-folio')!;
-    expect(folio.textContent).toContain('Folio:');
-    expect(folio.querySelector('strong')!.textContent).toBe('GMSMARTA00001');
-    const datos = html().querySelector('.datos-paciente')!.textContent!;
+    expect(html().querySelector('.linea-titulo .dato-folio')).toBeNull();
+    const datos = html().querySelector('app-datos-paciente .datos-paciente')!.textContent!;
+    expect(datos).toContain('Folio: GMSMARTA00001');
     expect(datos).toContain('Fecha de nacimiento:');
     expect(datos).toContain('1950');
     expect(datos).toContain('Edad: 76 años');
     expect(datos).toContain('Género: femenino');
     expect(html().querySelector('a.volver')?.textContent).toContain('Volver al listado de pacientes');
     expect(html().querySelector('dl')).toBeNull();
+  });
+
+  it('ofrece "Generar informe" como enlace al informe del paciente', async () => {
+    await crear();
+    const enlace = Array.from(html().querySelectorAll('a')).find((a) => a.textContent?.trim() === 'Generar informe')!;
+    expect(enlace).toBeDefined();
+    expect(enlace.getAttribute('href')).toMatch(/\/pacientes\/GMSMARTA00001\/informe$/);
   });
 
   it('el buscador filtra las evaluaciones por nombre o identificador, sin acentos', async () => {

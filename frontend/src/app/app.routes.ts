@@ -24,6 +24,7 @@ export const routes: Routes = [
     children: [
       { path: '', loadComponent: () => import('./features/pacientes/lista-pacientes/lista-pacientes').then((m) => m.ListaPacientes) },
       { path: 'nuevo', loadComponent: () => import('./features/pacientes/nuevo-paciente/nuevo-paciente').then((m) => m.NuevoPaciente) },
+      { path: ':folioPaciente/informe', loadComponent: () => import('./features/pacientes/informe-paciente/informe-paciente').then((m) => m.InformePaciente) },
       { path: ':folioPaciente', loadComponent: () => import('./features/pacientes/detalle-paciente/detalle-paciente').then((m) => m.DetallePaciente) },
     ],
   },

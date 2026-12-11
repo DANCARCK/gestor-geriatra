@@ -1,10 +1,13 @@
 <section class="pagina">
   <app-encabezado [titulo]="titulo()" icono="usuario" volverA="/pacientes" etiquetaVolver="Volver al listado de pacientes">
     @if (paciente(); as actual) {
-      <span junto-titulo class="dato-folio">Folio: <strong>{{ actual.folioPaciente }}</strong></span>
+      <app-datos-paciente bajo-titulo [paciente]="actual" />
     }
     @if (paciente(); as actual) {
-      <app-datos-paciente bajo-titulo [paciente]="actual" />
+      <a class="boton boton-primario" [routerLink]="['/pacientes', actual.folioPaciente, 'informe']">
+        <app-icono nombre="archivo" [tamano]="18" />
+        Generar informe
+      </a>
     }
   </app-encabezado>
   @if (error(); as mensaje) {

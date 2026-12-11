@@ -1,5 +1,6 @@
 <p class="datos-paciente">
+  <span>Folio: <strong class="folio">{{ paciente().folioPaciente }}</strong></span>
+  <span>Género: <strong>{{ paciente().sexo }}</strong></span>
   <span>Fecha de nacimiento: <strong>{{ paciente().fechaNacimiento | date: "d 'de' MMMM 'de' y" }}</strong></span>
   <span>Edad: <strong>{{ paciente().edad }} años</strong></span>
-  <span>Género: <strong>{{ paciente().sexo }}</strong></span>
 </p>

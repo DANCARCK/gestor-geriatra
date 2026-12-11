@@ -25,5 +25,5 @@ docker compose up -d --build
 2. El backend pide un código de un solo uso al gateway (`POST /api/auth/codigo`, credencial de servicio) con `idGeriatra` (del token) e `idPaciente` = `folioPaciente`.
 3. Responde `{url}` = `<shell>/<tipoTest>/form/<idGeriatra>/<folio>#codigo=...` y el frontend navega a ella.
 
-Requisitos: el backend de tests levantado (gateway en `:18000`, shell en `:4200`) y `TERCIARIO_SECRETO` en `.env`
+Requisitos: el backend de tests levantado (gateway en `:8000`, shell en `:4200`) y `TERCIARIO_SECRETO` en `.env`
 (valor de `Microservicios_Tests_Geriatricos_Backend/backend/secrets/terciario-dev.txt`).

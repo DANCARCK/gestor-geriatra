@@ -1,0 +1,154 @@
+:host {
+  display: block;
+}
+
+.aviso {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.hoja {
+  display: grid;
+  gap: 2rem;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+
+.hoja-cabecera {
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--marino);
+}
+
+.subtitulo {
+  margin-top: 0.25rem;
+  color: var(--texto-2);
+}
+
+.seccion {
+  display: grid;
+  gap: 0.75rem;
+  break-inside: avoid;
+}
+
+.seccion-historico {
+  gap: 1.25rem;
+  break-inside: auto;
+}
+
+h2 {
+  break-after: avoid;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.datos dt {
+  font-size: 0.8125rem;
+  color: var(--texto-3);
+}
+
+.datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.folio {
+  overflow-wrap: anywhere;
+}
+
+.resumen {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.resumen th,
+.resumen td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--borde);
+  text-align: left;
+}
+
+.resumen thead th {
+  font-weight: 600;
+  color: var(--texto-2);
+  background: var(--fondo);
+}
+
+.resumen tbody th {
+  font-weight: 600;
+}
+
+.resumen thead {
+  display: table-header-group;
+}
+
+.resumen tr {
+  break-inside: avoid;
+}
+
+.mensaje {
+  color: var(--texto-2);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde);
+  font-size: 0.8125rem;
+  color: var(--texto-2);
+  break-inside: avoid;
+}
+
+@page {
+  size: A4;
+  margin: 1.5cm;
+}
+
+@media print {
+  .hoja {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 1.25rem;
+    color: #000;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .hoja h1,
+  .hoja h2,
+  .subtitulo,
+  .datos dt,
+  .mensaje,
+  .pie {
+    color: #000;
+  }
+
+  .hoja-cabecera,
+  .pie {
+    border-color: #000;
+  }
+
+  .resumen th,
+  .resumen td {
+    border-color: #000;
+  }
+
+  .resumen thead th {
+    background: none;
+  }
+}

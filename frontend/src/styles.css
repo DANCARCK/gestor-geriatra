@@ -377,6 +377,32 @@ router-outlet + * {
   }
 }
 
+/* Impresión: solo queda el contenido de la página. !important porque .shell.con-sesion vive en el CSS encapsulado de App. */
+@media print {
+  app-barra-lateral,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .shell,
+  .shell.con-sesion {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    transition: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .pagina {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,0 +1,35 @@
+<section class="informe-test">
+  <h3>{{ test().nombre }}</h3>
+  @switch (test().estado) {
+    @case ('con_registros') {
+      @if (filas().length === 0) {
+        <p class="meta">Sin registros</p>
+      } @else {
+        <table class="tabla-informe">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Resultado</th>
+              <th scope="col">Interpretación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.idTest) {
+              <tr>
+                <td>{{ fila.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ fila.resultado }}</td>
+                <td>{{ fila.descripcion }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+    @case ('sin_registros') {
+      <p class="meta">Sin registros</p>
+    }
+    @case ('no_disponible') {
+      <p class="meta aviso-incompleto">No se pudo consultar este test; el informe está incompleto</p>
+    }
+  }
+</section>

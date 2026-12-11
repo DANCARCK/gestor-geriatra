@@ -12,6 +12,7 @@ class RegistroAuditoria(models.Model):
         PACIENTE_CREADO = "pacienteCreado", "Paciente creado"
         PACIENTE_CONSULTADO = "pacienteConsultado", "Paciente consultado"
         TEST_ABIERTO = "testAbierto", "Test abierto"
+        INFORME_GENERADO = "informeGenerado", "Informe generado"
 
     idAuditoria = models.BigAutoField(primary_key=True)
     usuario = models.ForeignKey(
