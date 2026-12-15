@@ -9,9 +9,9 @@ from pacientes.services import obtenerPaciente
 from .clienteGateway import (
     VISTA_FORMULARIO,
     GatewayNoDisponible,
+    catalogoCacheado,
     consultarResumen,
     crearUrlAcceso,
-    obtenerCatalogo,
     obtenerHistorial,
     obtenerResumen,
     solicitarToken,
@@ -38,7 +38,7 @@ def abrirTest(geriatra, tipoTest, folioPaciente, vista=VISTA_FORMULARIO, ip=None
 
 
 def catalogoTests(geriatra):
-    return obtenerCatalogo(geriatra.folioGeriatra)
+    return catalogoCacheado(geriatra.folioGeriatra)
 
 
 def resumenTests(geriatra, folioPaciente, tests=None):

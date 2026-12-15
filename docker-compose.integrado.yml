@@ -1,0 +1,22 @@
+# Une el gestor con el backend de tests en una sola instalacion: el backend del gestor entra a la red del backend
+# de tests y habla con el gateway por su nombre (gateway:8000) en vez de pasar por el equipo anfitrion.
+#
+#   1. Levanta primero el backend de tests (crea la red backend_geriatrics-net) y, para produccion, el nginx de
+#      tests-geriatricos-microservicios/docker-compose.produccion.yml.
+#   2. Despues, desde esta carpeta:
+#        docker compose -f docker-compose.yml -f docker-compose.integrado.yml up -d
+#
+# TESTS_SHELL_URL es la direccion con la que el NAVEGADOR abre los tests: la del nginx de produccion (por ejemplo
+# https://clinica.example.com), no un nombre interno de Docker. Puedes definirla en el .env.
+services:
+  backend:
+    environment:
+      TESTS_GATEWAY_URL: http://gateway:8000
+    networks:
+      - default
+      - geriatrics-net
+
+networks:
+  geriatrics-net:
+    external: true
+    name: ${GERIATRICS_NETWORK_NAME:-backend_geriatrics-net}

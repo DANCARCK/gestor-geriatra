@@ -54,14 +54,22 @@ export class InformePaciente implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly testsConRegistros = computed<TestInforme[]>(() => (this.informe()?.tests ?? []).filter(tieneRegistros));
   protected readonly resumen = computed<FilaResumen[]>(() => this.testsConRegistros().map(filaDeResumen));
+  private readonly noConsultados = computed(() => (this.informe()?.tests ?? []).filter((test) => test.estado === 'no_disponible').length);
+  /** Solo si algún servicio no respondió: no se puede afirmar que no hay registros de un test que no se consultó. */
   protected readonly avisoIncompleto = computed<string | null>(() => {
-    const noConsultados = (this.informe()?.tests ?? []).filter((test) => test.estado === 'no_disponible').length;
+    const noConsultados = this.noConsultados();
     if (noConsultados === 0) {
       return null;
     }
     const evaluaciones = noConsultados === 1 ? '1 evaluación no se pudo consultar' : `${noConsultados} evaluaciones no se pudieron consultar`;
-    return `Informe incompleto: ${evaluaciones}. Actualiza el informe para intentarlo de nuevo.`;
+    return `${evaluaciones}. Actualiza el informe para intentarlo de nuevo.`;
   });
+  /** Cierre del informe cuando se consultaron todos los tests y se mostraron los que tienen registros. */
+  protected readonly notaFinal = computed<string | null>(() =>
+    this.testsConRegistros().length > 0 && this.noConsultados() === 0
+      ? 'Informe completado, no hay registro de otros tests realizados'
+      : null,
+  );
 
   ngOnInit(): void {
     this.cargar();

@@ -73,7 +73,7 @@ describe('InformePaciente', () => {
     expect(celdas(filas[0])).toEqual(['Índice de Katz', '01/12/2026', '6/6', 'Independiente · A', '+1']);
   });
 
-  it('no dibuja los tests sin registros ni los que no se pudieron consultar, solo avisa una vez que el informe está incompleto', async () => {
+  it('no dibuja los tests sin registros ni los que no se pudieron consultar, solo avisa una vez cuántos no se consultaron', async () => {
     await crear();
     const hoja = html().querySelector('.hoja')!.textContent!;
     expect(hoja).not.toContain('Escala de Lawton');
@@ -82,13 +82,18 @@ describe('InformePaciente', () => {
     expect(hoja).not.toContain('No se pudo consultar este test');
     const avisos = html().querySelectorAll('.aviso-incompleto');
     expect(avisos.length).toBe(1);
-    expect(avisos[0].textContent).toContain('Informe incompleto: 1 evaluación no se pudo consultar');
+    expect(avisos[0].textContent).toContain('1 evaluación no se pudo consultar. Actualiza el informe');
+    expect(hoja).not.toContain('Informe incompleto');
+    expect(html().querySelector('.nota-final')).toBeNull();
   });
 
-  it('sin tests no consultados no muestra el aviso de informe incompleto', async () => {
+  it('si se consultaron todos los tests cierra con la nota de informe completado en lugar del aviso', async () => {
     obtener.mockReturnValue(of({ ...INFORME, tests: INFORME.tests.filter((test) => test.estado !== 'no_disponible') }));
     await crear();
     expect(html().querySelector('.aviso-incompleto')).toBeNull();
+    const notas = html().querySelectorAll('.nota-final');
+    expect(notas.length).toBe(1);
+    expect(notas[0].textContent!.trim()).toBe('Informe completado, no hay registro de otros tests realizados');
     expect(html().querySelectorAll('app-informe-test').length).toBe(1);
   });
 
@@ -99,6 +104,7 @@ describe('InformePaciente', () => {
     expect(html().querySelector('table.resumen')).toBeNull();
     expect(html().querySelector('app-informe-test')).toBeNull();
     expect(html().querySelector('.aviso-incompleto')).toBeNull();
+    expect(html().querySelector('.nota-final')).toBeNull();
     expect(html().querySelector('.hoja h1')!.textContent).toContain('Informe sobre la capacidad funcional');
   });
 

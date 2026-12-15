@@ -121,6 +121,8 @@
 
       @if (avisoIncompleto(); as aviso) {
         <p class="mensaje aviso-incompleto">{{ aviso }}</p>
+      } @else if (notaFinal(); as nota) {
+        <p class="mensaje nota-final">{{ nota }}</p>
       }
 
       <footer class="pie">

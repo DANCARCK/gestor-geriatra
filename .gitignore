@@ -23,3 +23,6 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Respaldos de la BD (contienen datos clinicos)
+respaldos/

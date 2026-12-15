@@ -4,7 +4,9 @@ import requests
 from django.test import TestCase, override_settings
 
 from auditoria.models import RegistroAuditoria
-from integracion.clienteGateway import olvidarTiposHabilitados
+from django.core.cache import cache
+
+from integracion.clienteGateway import CLAVE_CATALOGO, olvidarTiposHabilitados
 from usuarios.pruebas import clienteConSesion, crearAdministrador, crearGeriatra
 from pacientes.tests import crearPaciente
 
@@ -84,15 +86,15 @@ class AccesoTestsTest(BaseIntegracion):
         with GatewaySimulado() as gateway:
             resp = self.pedir(tipoTest="lawton", vista="historial")
         self.assertEqual(resp.status_code, 200)
-        esperada = f"http://shell.test/lawton/historial/{self.paciente.folioPaciente}#codigo=abc-123"
+        esperada = f"http://shell.test/lawton/historial/{self.paciente.folioPaciente}#codigo=abc-123&servicio=gestor-geriatra"
         self.assertEqual(resp.json()["url"], esperada)
         self.assertEqual(
             gateway.llamadasACodigo()[0].kwargs["json"],
-            {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": self.paciente.folioPaciente},
+            {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": self.paciente.folioPaciente, "idServicio": "gestor-geriatra"},
         )
 
     def testLaVistaFormularioEsLaPredeterminadaYTambienSePuedePedirExplicita(self):
-        esperada = f"http://shell.test/katz/form/{self.geriatra.folioGeriatra}/{self.paciente.folioPaciente}#codigo=abc-123"
+        esperada = f"http://shell.test/katz/form/{self.geriatra.folioGeriatra}/{self.paciente.folioPaciente}#codigo=abc-123&servicio=gestor-geriatra"
         with GatewaySimulado():
             self.assertEqual(self.pedir().json()["url"], esperada)
             self.assertEqual(self.pedir(vista="formulario").json()["url"], esperada)
@@ -111,7 +113,7 @@ class AccesoTestsTest(BaseIntegracion):
         with GatewaySimulado() as gateway:
             resp = self.pedir()
         self.assertEqual(resp.status_code, 200)
-        esperada = f"http://shell.test/katz/form/{self.geriatra.folioGeriatra}/{self.paciente.folioPaciente}#codigo=abc-123"
+        esperada = f"http://shell.test/katz/form/{self.geriatra.folioGeriatra}/{self.paciente.folioPaciente}#codigo=abc-123&servicio=gestor-geriatra"
         self.assertEqual(resp.json()["url"], esperada)
         self.assertTrue(gateway.llamadasACodigo()[0].kwargs["headers"]["Authorization"].startswith("Basic "))
 
@@ -120,7 +122,7 @@ class AccesoTestsTest(BaseIntegracion):
             self.pedir()
         self.assertEqual(
             gateway.llamadasACodigo()[0].kwargs["json"],
-            {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": self.paciente.folioPaciente},
+            {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": self.paciente.folioPaciente, "idServicio": "gestor-geriatra"},
         )
 
     def testUnPacienteDeOtroGeriatraRespondeNoEncontradoYNoLlamaAlGateway(self):
@@ -177,7 +179,7 @@ class CatalogoTestsTest(BaseIntegracion):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json(), CATALOGO)
         pedidoToken = gateway.post.call_args_list[0]
-        self.assertEqual(pedidoToken.kwargs["json"], {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": "CATALOGO"})
+        self.assertEqual(pedidoToken.kwargs["json"], {"idGeriatra": self.geriatra.folioGeriatra, "idPaciente": "CATALOGO", "idServicio": "gestor-geriatra"})
         self.assertEqual(gateway.get.call_args.kwargs["headers"]["Authorization"], "Bearer tok-CATALOGO")
 
     @patch(RUTA_POST, side_effect=requests.ConnectionError("sin red"))
@@ -243,3 +245,66 @@ class ResumenTestsTest(BaseIntegracion):
     @patch(RUTA_POST, side_effect=requests.ConnectionError("sin red"))
     def testUnGatewayCaidoResponde502(self, _post):
         self.assertEqual(self.cliente.get(self.url()).status_code, 502)
+
+
+class CatalogoRecordadoTest(BaseIntegracion):
+    """El catalogo (cuales tests existen y cuales respondieron) se consulta una vez y se reutiliza."""
+
+    def pedidosDeCatalogo(self, gateway):
+        return [c for c in gateway.get.call_args_list if c.args[0].endswith("/api/tests")]
+
+    def testVariasConsultasDelCatalogoSoloPreguntanUnaVezAlGateway(self):
+        with GatewaySimulado() as gateway:
+            for _ in range(3):
+                self.assertEqual(self.cliente.get(URL_CATALOGO).json(), CATALOGO)
+        self.assertEqual(len(self.pedidosDeCatalogo(gateway)), 1)
+
+    def testElCatalogoEsDeTodosLosGeriatrasNoDeUno(self):
+        otro = crearGeriatra(email="otro@example.com", cedula="11112222")
+        with GatewaySimulado() as gateway:
+            self.cliente.get(URL_CATALOGO)
+            self.assertEqual(clienteConSesion(otro.usuario).get(URL_CATALOGO).status_code, 200)
+        self.assertEqual(len(self.pedidosDeCatalogo(gateway)), 1)
+
+    def testAbrirVariosTestsOtroPacienteYElCatalogoNoRepitenLaConsultaAlGateway(self):
+        otroPaciente = crearPaciente(self.geriatra)
+        with GatewaySimulado() as gateway:
+            for folio in (self.paciente.folioPaciente, otroPaciente.folioPaciente):
+                for tipo in ("katz", "lawton"):
+                    self.assertEqual(
+                        self.cliente.post(URL, {"tipoTest": tipo, "folioPaciente": folio}, format="json").status_code, 200
+                    )
+            self.cliente.get(URL_CATALOGO)
+        self.assertEqual(len(self.pedidosDeCatalogo(gateway)), 1)
+
+    def testSiElGatewayCaeSeUsaLaUltimaCopiaBuenaEnVezDeFallar(self):
+        with GatewaySimulado():
+            self.cliente.get(URL_CATALOGO)
+        cache.delete(CLAVE_CATALOGO)  # el catalogo "vencio", pero la copia de respaldo sigue
+        with patch(RUTA_POST, side_effect=requests.ConnectionError("sin red")):
+            resp = self.cliente.get(URL_CATALOGO)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json(), CATALOGO)
+
+    def testConElGatewayCaidoNoSeInsisteEnCadaPeticion(self):
+        with GatewaySimulado():
+            self.cliente.get(URL_CATALOGO)
+        cache.delete(CLAVE_CATALOGO)
+        with patch(RUTA_POST, side_effect=requests.ConnectionError("sin red")) as post:
+            self.cliente.get(URL_CATALOGO)
+            self.cliente.get(URL_CATALOGO)
+        self.assertEqual(post.call_count, 1)
+
+    def testUnTestQueNoEstaEnElCatalogoRecordadoSigueRechazandose(self):
+        with GatewaySimulado():
+            resp = self.cliente.post(URL, {"tipoTest": "inventado", "folioPaciente": self.paciente.folioPaciente}, format="json")
+        self.assertEqual(resp.status_code, 400)
+
+
+class IdServicioTest(BaseIntegracion):
+    @override_settings(TESTS_ID_SERVICIO="otro-sistema")
+    def testElServicioConfiguradoViajaEnElCodigoYEnLaUrl(self):
+        with GatewaySimulado() as gateway:
+            resp = self.cliente.post(URL, {"tipoTest": "katz", "folioPaciente": self.paciente.folioPaciente}, format="json")
+        self.assertEqual(gateway.llamadasACodigo()[0].kwargs["json"]["idServicio"], "otro-sistema")
+        self.assertTrue(resp.json()["url"].endswith("#codigo=abc-123&servicio=otro-sistema"))

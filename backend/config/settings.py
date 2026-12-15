@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from shared.folios import validarPrefijoSistema
+from shared.folios import validarIdServicio, validarPrefijoSistema
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -95,11 +95,16 @@ REST_FRAMEWORK = {
 
 # Integracion con el backend de tests (el gestor es el "integrador" del gateway).
 TESTS_PREFIJO_SISTEMA = validarPrefijoSistema(os.environ.get("TESTS_PREFIJO_SISTEMA", "GMS"))
+# Nombre con el que este sistema se identifica ante el backend de tests (servicios.manifest.json del backend). El backend
+# solo emite accesos para servicios registrados y exige que los folios empiecen por el prefijo registrado para ese servicio.
+TESTS_ID_SERVICIO = validarIdServicio(os.environ.get("TESTS_ID_SERVICIO", "gestor-geriatra"))
 TESTS_GATEWAY_URL = os.environ.get("TESTS_GATEWAY_URL", "http://host.docker.internal:8000").rstrip("/")
 TESTS_SHELL_URL = os.environ.get("TESTS_SHELL_URL", "http://localhost:4200").rstrip("/")
 TERCIARIO_CLIENT_ID = os.environ.get("TERCIARIO_CLIENT_ID", "terciario-dev")
 TERCIARIO_SECRETO = os.environ.get("TERCIARIO_SECRETO", "")
 TESTS_GATEWAY_TIMEOUT = int(os.environ.get("TESTS_GATEWAY_TIMEOUT", "15"))
+# Segundos que se recuerda el catalogo de tests (cuales existen y cuales respondieron) para todos los geriatras.
+TESTS_CATALOGO_SEGUNDOS = int(os.environ.get("TESTS_CATALOGO_SEGUNDOS", "300"))
 
 LOGGING = {
     "version": 1,

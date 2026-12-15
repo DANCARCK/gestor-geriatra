@@ -1,10 +1,11 @@
 import base64
 import logging
-import time
+import threading
 from urllib.parse import quote
 
 import requests
 from django.conf import settings
+from django.core.cache import cache
 from rest_framework.exceptions import APIException, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -16,9 +17,14 @@ VISTAS = (VISTA_FORMULARIO, VISTA_HISTORIAL)
 # El catalogo no depende de un paciente, pero el token del gateway siempre va ligado a uno: se pide para un
 # paciente que no existe, de modo que ese token solo sirve para consultar el catalogo.
 ID_PACIENTE_CATALOGO = "CATALOGO"
-SEGUNDOS_CACHE_TIPOS = 60
 
-_cacheTipos = {"expiraEn": 0.0, "tipos": frozenset()}
+# Catalogo de tests recordado entre todos los geriatras (cache de Django). Cada visita a un paciente o cada informe
+# antes consultaba al gateway; ahora se consulta una vez cada TESTS_CATALOGO_SEGUNDOS y el resto lee de la memoria.
+CLAVE_CATALOGO = "tests:catalogo"
+CLAVE_CATALOGO_RESPALDO = "tests:catalogo:respaldo"
+SEGUNDOS_RESPALDO = 6 * 3600  # cuanto tiempo se conserva la ultima copia buena por si el gateway cae
+SEGUNDOS_REINTENTO = 30  # con el gateway caido se reutiliza la copia de respaldo en vez de insistir en cada peticion
+_cerrojoCatalogo = threading.Lock()
 
 
 class IntegracionNoConfigurada(APIException):
@@ -48,9 +54,13 @@ def _post(ruta, cuerpo):
     )
 
 
+def _identidad(idGeriatra, idPaciente):
+    return {"idGeriatra": idGeriatra, "idPaciente": idPaciente, "idServicio": settings.TESTS_ID_SERVICIO}
+
+
 def solicitarCodigo(idGeriatra, idPaciente):
     try:
-        respuesta = _post("/api/auth/codigo", {"idGeriatra": idGeriatra, "idPaciente": idPaciente})
+        respuesta = _post("/api/auth/codigo", _identidad(idGeriatra, idPaciente))
         respuesta.raise_for_status()
         return respuesta.json()["codigo"]
     except (requests.RequestException, KeyError, ValueError) as error:
@@ -60,7 +70,7 @@ def solicitarCodigo(idGeriatra, idPaciente):
 
 def solicitarToken(idGeriatra, idPaciente):
     try:
-        respuesta = _post("/api/auth/token", {"idGeriatra": idGeriatra, "idPaciente": idPaciente})
+        respuesta = _post("/api/auth/token", _identidad(idGeriatra, idPaciente))
         respuesta.raise_for_status()
         return respuesta.json()["accessToken"]
     except (requests.RequestException, KeyError, ValueError) as error:
@@ -90,9 +100,36 @@ def _consultar(ruta, token, parametros=None):
 
 
 def obtenerCatalogo(idGeriatra):
-    """Tests que el gateway tiene habilitados y si su servicio responde ahora."""
+    """Tests que el gateway tiene habilitados y si su servicio responde. Siempre consulta al gateway."""
     token = solicitarToken(idGeriatra, ID_PACIENTE_CATALOGO)
     return _consultar("/api/tests", token)
+
+
+def catalogoCacheado(idGeriatra):
+    """Catalogo de tests sin consultar al gateway en cada peticion.
+
+    Una sola peticion refresca el cache aunque lleguen varias a la vez. Si el gateway no responde y hay una copia
+    anterior, se sigue usando esa (y se reintenta en SEGUNDOS_REINTENTO) en lugar de fallar: el catalogo casi no cambia.
+    """
+    catalogo = cache.get(CLAVE_CATALOGO)
+    if catalogo is not None:
+        return catalogo
+    with _cerrojoCatalogo:
+        catalogo = cache.get(CLAVE_CATALOGO)
+        if catalogo is not None:
+            return catalogo
+        try:
+            catalogo = obtenerCatalogo(idGeriatra)
+        except GatewayNoDisponible:
+            respaldo = cache.get(CLAVE_CATALOGO_RESPALDO)
+            if respaldo is None:
+                raise
+            logger.warning("El gateway no respondio el catalogo: se usa la ultima copia")
+            cache.set(CLAVE_CATALOGO, respaldo, SEGUNDOS_REINTENTO)
+            return respaldo
+        cache.set(CLAVE_CATALOGO, catalogo, settings.TESTS_CATALOGO_SEGUNDOS)
+        cache.set(CLAVE_CATALOGO_RESPALDO, catalogo, SEGUNDOS_RESPALDO)
+        return catalogo
 
 
 def consultarResumen(token, idPaciente, tests=None):
@@ -114,16 +151,13 @@ def obtenerResumen(idGeriatra, idPaciente, tests=None):
 
 
 def tiposTestHabilitados(idGeriatra):
-    """Tipos de test habilitados en el gateway; se recuerdan un minuto para no consultarlos en cada apertura."""
-    if time.monotonic() >= _cacheTipos["expiraEn"]:
-        tests = obtenerCatalogo(idGeriatra)["tests"]
-        _cacheTipos["tipos"] = frozenset(test["tipoTest"] for test in tests)
-        _cacheTipos["expiraEn"] = time.monotonic() + SEGUNDOS_CACHE_TIPOS
-    return _cacheTipos["tipos"]
+    """Tipos de test habilitados en el gateway, tomados del catalogo recordado."""
+    return frozenset(test["tipoTest"] for test in catalogoCacheado(idGeriatra)["tests"])
 
 
 def olvidarTiposHabilitados():
-    _cacheTipos["expiraEn"] = 0.0
+    """Descarta el catalogo recordado y su copia de respaldo (para las pruebas o para forzar una consulta nueva)."""
+    cache.delete_many([CLAVE_CATALOGO, CLAVE_CATALOGO_RESPALDO])
 
 
 def crearUrlAcceso(tipoTest, idGeriatra, idPaciente, vista=VISTA_FORMULARIO):
@@ -133,4 +167,5 @@ def crearUrlAcceso(tipoTest, idGeriatra, idPaciente, vista=VISTA_FORMULARIO):
         ruta = f"{base}/historial/{quote(idPaciente, safe='')}"
     else:
         ruta = f"{base}/form/{quote(idGeriatra, safe='')}/{quote(idPaciente, safe='')}"
-    return f"{ruta}#codigo={quote(codigo, safe='')}"
+    # El servicio viaja con el codigo: el shell lo manda al canjearlo y el backend comprueba que sea el mismo.
+    return f"{ruta}#codigo={quote(codigo, safe='')}&servicio={quote(settings.TESTS_ID_SERVICIO, safe='')}"

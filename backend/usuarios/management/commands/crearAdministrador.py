@@ -19,7 +19,7 @@ class Command(BaseCommand):
         if contrasena != getpass("Confirma la contraseña: "):
             raise CommandError("Las contraseñas no coinciden")
         try:
-            # validate_password(contrasena)
+            validate_password(contrasena)
             Usuario.objects.crearAdministrador(opciones["email"], contrasena)
         except ValidationError as error:
             raise CommandError("; ".join(error.messages))
