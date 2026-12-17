@@ -7,6 +7,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from integracion.clienteGateway import GatewayNoDisponible
+from integracion.datosExternos import GENERADORES_TODOS
 from integracion.datosSinteticos import GENERADORES, PROBABILIDAD_POR_TEST
 from integracion.management.commands.sembrarTests import OperacionFallida
 from pacientes.tests import crearPaciente
@@ -132,7 +133,7 @@ class SembrarTestsTest(BaseSembrarTests):
 
     def testSoloGeneraTestsHabilitadosYDisponibles(self):
         self.resumenes[self.paciente.folioPaciente] = resumenDe(
-            katz="sin_registros", lawton="no_disponible", **{"diaz-veiga": "sin_registros"}, mmse="sin_registros",
+            katz="sin_registros", lawton="no_disponible", **{"test-sin-generador": "sin_registros"}, mmse="sin_registros",
         )
 
         self.sembrar()
@@ -189,3 +190,42 @@ class SembrarTestsTest(BaseSembrarTests):
             self.sembrar()
 
         self.encolar.assert_not_called()
+
+
+class SembrarTestsExternosYNotasTest(BaseSembrarTests):
+    def testIncluyeLosTestsExternosHabilitadosConSuFormaPropia(self):
+        resumenesDeTodos = resumenDe(**{tipoTest: "sin_registros" for tipoTest in GENERADORES_TODOS})
+        self.resumenes[self.paciente.folioPaciente] = resumenesDeTodos
+        todosLosTests = patch.dict(PROBABILIDAD_POR_TEST, {tipoTest: 1.0 for tipoTest in GENERADORES_TODOS})
+        todosLosTests.start()
+        self.addCleanup(todosLosTests.stop)
+
+        self.sembrar("--minEvaluaciones=3", "--maxEvaluaciones=3")
+
+        tipos = {tipoTest for tipoTest, _, _ in self.cuerposEncolados()}
+        self.assertTrue({"gds15", "diaz-veiga", "maltrato", "g8"} <= tipos)
+        porTipo = {tipoTest: cuerpo for tipoTest, cuerpo, _ in self.cuerposEncolados()}
+        self.assertIn("fecha", porTipo["maltrato"])
+        self.assertNotIn("fechaCreacion", porTipo["g8"])
+        self.assertNotIn("fechaCreacion", porTipo["maltrato"])
+
+    def testLosCuerposSeGeneranConNotasDeHasta255Caracteres(self):
+        self.sembrar("--semilla=11")
+
+        cuerpos = [cuerpo for _, cuerpo, _ in self.cuerposEncolados()]
+        notas = [
+            respuesta["nota"]
+            for cuerpo in cuerpos
+            for respuesta in cuerpo["respuestas"]
+            if respuesta["nota"]
+        ]
+        self.assertTrue(notas)
+        self.assertTrue(all(len(nota) <= 255 for nota in notas))
+
+    def testSiElServicioRechazaUnTestElMotivoSeMuestraYSeCuentaPorTest(self):
+        self.encolar.side_effect = OperacionFallida("el gateway respondio 422 respuestas valor fuera de rango")
+
+        salida = self.sembrar()
+
+        self.assertIn("Fallidos por test:", salida)
+        self.assertIn("katz=", salida)

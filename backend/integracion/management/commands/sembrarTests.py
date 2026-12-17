@@ -2,6 +2,7 @@ import logging
 import random
 import time
 import uuid
+from collections import Counter
 from datetime import date
 from urllib.parse import quote
 
@@ -17,13 +18,9 @@ from integracion.clienteGateway import (
     consultarResumen,
     solicitarToken,
 )
-from integracion.datosSinteticos import (
-    GENERADORES,
-    MAXIMO_DE_EVALUACIONES,
-    elegirTests,
-    fechasDeEvaluacion,
-    nivelEn,
-)
+from integracion.datosExternos import GENERADORES_TODOS
+from integracion.datosSinteticos import MAXIMO_DE_EVALUACIONES
+from integracion.historiaSintetica import crearPerfil, planearVisitas
 from pacientes.models import Paciente
 from usuarios.models import Geriatra
 
@@ -36,11 +33,8 @@ REINTENTOS_POR_LIMITE = 5
 ESPERA_MAXIMA_POR_LIMITE = 30.0
 INTENTOS_DE_SEGUIMIENTO = 60
 SEGUNDOS_ENTRE_SEGUIMIENTOS = 1
-NIVEL_MINIMO, NIVEL_MAXIMO = 0.15, 0.95
-PENDIENTE_MINIMA, PENDIENTE_MAXIMA = -0.3, 0.15
-PROBABILIDAD_POCA_ESCOLARIDAD = 0.15
-ESCOLARIDAD_MAXIMA = 16
-ESCOLARIDAD_POCA = 3
+LONGITUD_MOTIVO = 200
+DIAS_POR_ANIO = 365
 
 
 class OperacionFallida(Exception):
@@ -57,6 +51,19 @@ def _segundosDeEspera(respuesta):
     except (TypeError, ValueError):
         segundos = 1.0
     return max(0.0, min(segundos, ESPERA_MAXIMA_POR_LIMITE))
+
+
+def _detalleDelRechazo(respuesta):
+    try:
+        cuerpo = respuesta.json()
+        detalle = cuerpo.get("message") or ""
+        problemas = cuerpo.get("details")
+        if problemas:
+            primero = problemas[0]
+            detalle = f"{detalle}: {primero.get('field', '')} {primero.get('issue', '')}"
+    except (ValueError, AttributeError, TypeError, IndexError):
+        return ""
+    return detalle[:LONGITUD_MOTIVO]
 
 
 def encolarTest(token, tipoTest, cuerpo, claveIdempotencia):
@@ -81,7 +88,8 @@ def encolarTest(token, tipoTest, cuerpo, claveIdempotencia):
         return respuesta.json()["operation_id"]
     except (requests.RequestException, KeyError, TypeError, ValueError) as error:
         logger.error("El gateway rechazo el test %s (%s): %s", tipoTest, respuesta.status_code, error)
-        raise OperacionFallida(f"el gateway respondio {respuesta.status_code}")
+        detalle = _detalleDelRechazo(respuesta)
+        raise OperacionFallida(f"el gateway respondio {respuesta.status_code} {detalle}".strip())
 
 
 def esperarOperacion(token, tipoTest, operationId):
@@ -100,8 +108,9 @@ def esperarOperacion(token, tipoTest, operationId):
             if estado == "done":
                 return True
             if estado == "failed":
-                logger.error("La operacion de %s fallo: %s", tipoTest, seguimiento.get("error"))
-                return False
+                motivo = str(seguimiento.get("error") or "sin detalle")[:LONGITUD_MOTIVO]
+                logger.error("La operacion de %s fallo: %s", tipoTest, motivo)
+                raise OperacionFallida(f"el servicio de {tipoTest} la rechazo: {motivo}")
         time.sleep(SEGUNDOS_ENTRE_SEGUIMIENTOS)
     return False
 
@@ -149,6 +158,7 @@ class Command(BaseCommand):
             raise CommandError("El geriatra no tiene pacientes")
 
         self.totales = {"sembrados": 0, "omitidos": 0, "sinTests": 0, "conError": 0, "guardados": 0, "fallidos": 0}
+        self.fallidosPorTest = Counter()
         for indice, paciente in enumerate(pacientes):
             if indice:
                 time.sleep(PAUSA_ENTRE_PACIENTES)
@@ -166,6 +176,10 @@ class Command(BaseCommand):
             f"sin tests: {totales['sinTests']}, con error: {totales['conError']}. "
             f"Tests guardados: {totales['guardados']}, fallidos: {totales['fallidos']}."
         )
+        if self.fallidosPorTest:
+            resumen += " Fallidos por test: " + ", ".join(
+                f"{tipoTest}={cantidad}" for tipoTest, cantidad in sorted(self.fallidosPorTest.items())
+            ) + "."
         if totales["conError"] == len(pacientes):
             raise CommandError(f"No se pudo sembrar a ningun paciente. {resumen}")
         estilo = self.style.SUCCESS if totales["fallidos"] == 0 and totales["conError"] == 0 else self.style.WARNING
@@ -181,30 +195,27 @@ class Command(BaseCommand):
 
         hoy = date.today()
         rng = random.Random(f"{semilla}-{folio}")
-        nivelActual = rng.uniform(NIVEL_MINIMO, NIVEL_MAXIMO)
-        pendienteAnual = rng.uniform(PENDIENTE_MINIMA, PENDIENTE_MAXIMA)
-        if rng.random() < PROBABILIDAD_POCA_ESCOLARIDAD:
-            aniosEscolaridad = rng.randint(0, ESCOLARIDAD_POCA)
-        else:
-            aniosEscolaridad = rng.randint(ESCOLARIDAD_POCA + 1, ESCOLARIDAD_MAXIMA)
-        fechas = fechasDeEvaluacion(rng, hoy, rng.randint(minimo, maximo))
-        elegidos = elegirTests(rng, habilitados)
-        if not elegidos:
+        perfil = crearPerfil(rng)
+        visitas = planearVisitas(rng, hoy, perfil, habilitados, GENERADORES_TODOS, minimo, maximo)
+        if not visitas:
             self.totales["sinTests"] += 1
             return
 
-        for fecha in fechas:
-            nivel = nivelEn(nivelActual, pendienteAnual, fecha, hoy)
-            for tipoTest in elegidos:
-                cuerpo = GENERADORES[tipoTest](rng, nivel, folio, fecha, aniosEscolaridad)
-                clave = f"sembrar-{folio}-{tipoTest}-{fecha.isoformat()}"
-                if self.guardar(token, tipoTest, cuerpo, clave):
+        for visita in visitas:
+            edad = max(0, paciente.edad - (hoy - visita.fecha).days // DIAS_POR_ANIO)
+            for tipoTest in visita.tests:
+                cuerpo = GENERADORES_TODOS[tipoTest](
+                    rng, visita.nivel, folio, visita.fecha, perfil.aniosEscolaridad, edad=edad, conNotas=True
+                )
+                clave = f"sembrar-{folio}-{tipoTest}-{visita.fecha.isoformat()}"
+                if self.guardar(token, tipoTest, cuerpo, clave, visita.fecha):
                     self.totales["guardados"] += 1
                 else:
                     self.totales["fallidos"] += 1
+                    self.fallidosPorTest[tipoTest] += 1
         self.totales["sembrados"] += 1
 
-    def guardar(self, token, tipoTest, cuerpo, claveIdempotencia):
+    def guardar(self, token, tipoTest, cuerpo, claveIdempotencia, fecha):
         try:
             operationId = encolarTest(token, tipoTest, cuerpo, claveIdempotencia)
             if esperarOperacion(token, tipoTest, operationId):
@@ -212,5 +223,5 @@ class Command(BaseCommand):
             motivo = "el servicio no pudo guardarlo"
         except OperacionFallida as error:
             motivo = str(error)
-        self.stderr.write(f"No se guardo {tipoTest} de {cuerpo['idPaciente']} ({cuerpo['fechaCreacion']}): {motivo}")
+        self.stderr.write(f"No se guardo {tipoTest} de {cuerpo['idPaciente']} ({fecha.isoformat()}): {motivo}")
         return False
